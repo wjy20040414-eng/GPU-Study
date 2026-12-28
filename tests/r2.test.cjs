@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict');
+const ref=require('../Toolbox/reference.cjs'),lib=require('../Toolbox/library.cjs');
+const {parse}=require('../Toolbox/messages.cjs');
+const {solve}=require('../Toolbox/zhcalc.cjs');
+const {read}=require('../Toolbox/calculator.cjs');
+const x=s=>parse({messages:[{role:'user',content:s}]});
+const calc=s=>solve(read(s));
+const q='每个线程块使用64个线程，块索引为2。块内有多少线程？';
+const opts='\nA. 4\nB. 64\nC. 128';
+const sample={id:'f24-999',topic:'模拟',title:'测试',common:'',body:q+opts,answer:'**答案　B**'};
+const make=change=>ref.index({common:{},rows:[{...sample,...change}]});
+const match=make({});
+const map=(s,rank=match)=>{const h=rank(s,true)[0];return h?ref.mapped(h):'';};
+assert.match(map(q+opts),/旧题记录为 B/);
+assert.match(map(q+'\nA. 64\nB. 4\nC. 128'),/B → 本题 A/);
+assert.equal(map(q.replace('64','63')+opts),'');
+assert.equal(map(q+opts.replace('64','32')),'');
+assert.equal(map(q+opts.replace('128','64')),'');
+assert.equal(map(q+opts,make({answer:'**答案　B**　需辨析'})),'');
+assert.equal(map('【公共条件】\n变更为16线程\n【本题】'+q+opts),'');
+assert.equal(map(q+opts,make({common:'abc',body:q+opts,answer:'无明确结论'})),'');
+assert.equal(make({id:'T300'})(q+opts).length,0);
+assert.equal(x('【盲测】'+q+opts).blind,true);
+assert.equal(x('【盲测】查题 f24-999').papers,undefined);
+assert.equal(x('【真题参考】'+q).query,q);
+if(require('../Toolbox/settings.cjs').blind) {
+  assert.equal(x('【真题参考】'+q).blind,true);
+  assert.equal(x('查题 f24-999').papers,undefined);
+  assert.equal(ref.reference(q+opts,true),'');
+  assert.match(lib.papers('f24-999'),/关闭/);
+} else {
+  assert.equal(x(q).blind,false);
+  assert.equal(x('查题 f24-999').papers,'f24-999');
+}
+assert.equal(Object.keys(require.cache).some(p=>/[\\/]archive\.json$/.test(p)),false);
+assert.equal(calc('从零编号，按行存储的数组有6行、7列，每个元素4字节。第2行第4列字节偏移为多少？').value,'72');
+assert.equal(calc('一维，blockIdx.x=3，blockDim.x=64，threadIdx.x=31，全局线程编号是多少？').value,'223');
+assert.equal(calc('一维有效卷积，输入长度为23，核宽5，步长3，输出长度？').value,'7');
+assert.equal(calc('二维有效卷积，输入长度为23，核宽5，步长3，输出长度？'),null);
+assert.equal(calc('Roofline，128 GB/s，4 FLOP/Byte，峰值为768 GFLOP/s，性能上限？').value,'512');
+assert.equal(calc('长度为1411的向量，每块有64个线程，每线程处理3项，最少多少个线程块？').value,'8');
+assert.equal(calc('共享内存32个bank，宽4字节，完整warp读取步长为6个32位字。几路冲突？').value,'2');
+assert.equal(calc('共享内存32个bank，宽4字节，完整warp读取步长为6字节。几路冲突？'),null);
+console.log('reference and calculator checks passed, blind='+x(q).blind);

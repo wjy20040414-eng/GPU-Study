@@ -1,0 +1,7 @@
+# Preserve exact file bytes and working tree hashes on Windows.
+* -text
+*.gguf binary -delta
+*.dll binary -delta
+*.exe binary -delta
+*.gz binary -delta
+*.i8 binary -delta

@@ -1,0 +1,141 @@
+﻿zh,en
+线程束,warp
+线程块,thread block
+线程块网格,grid of thread blocks
+流式多处理器,streaming multiprocessor
+流式多处理器,SM
+核函数,kernel
+设备端,device
+主机端,host
+线程束调度器,warp scheduler
+协作线程数组,cooperative thread array
+线程层级并行,thread-level parallelism
+指令级并行,instruction-level parallelism
+数据并行,data parallelism
+并行粒度,granularity
+占用率,occupancy
+驻留线程束,resident warp
+活跃掩码,active mask
+并行通道,lane
+单指令多线程,SIMT
+单指令多数据,SIMD
+内存层次结构,memory hierarchy
+全局内存,global memory
+共享内存,shared memory
+局部内存,local memory
+常量内存,constant memory
+纹理内存,texture memory
+暂存存储器,scratchpad memory
+统一内存,unified memory
+统一虚拟寻址,unified virtual addressing
+存储体,bank
+存储体冲突,bank conflict
+存储体冲突,bank conflicts
+多存储体寄存器堆,banked register file
+无冲突,conflict-free
+广播,broadcast
+多播,multicast
+合并访存,memory coalescing
+合并访存,coalesced memory access
+合并访存,coalescing
+访存转向,corner turning
+内存事务,memory transaction
+突发传输,burst transfer
+行跨度,pitch
+对齐,alignment
+步长,stride
+行主序,row-major
+列主序,column-major
+分块,tile
+分块,tiling
+边缘区,halo
+卷积,convolution
+卷积核,convolution kernel
+矩阵乘法,matrix multiplication
+矩阵乘法,matmul
+矩阵乘加,matrix multiply-accumulate
+张量核心,Tensor Core
+内积,dot product
+算术强度,arithmetic intensity
+计算受限,compute-bound
+内存带宽受限,memory-bound
+吞吐量,throughput
+延迟隐藏,latency hiding
+分支发散,branch divergence
+控制流发散,control divergence
+线程束发散,warp divergence
+线程束压缩,warp compaction
+重汇合,reconvergence
+重汇合点,reconvergence point
+直接后支配节点,immediate post-dominator
+谓词执行,predication
+自旋锁,spinlock
+屏障,barrier
+原子操作,atomic operation
+内存栅栏,memory fence
+归约,reduction
+前缀和,prefix sum
+异步传输,asynchronous transfer
+锁页内存,pinned memory
+锁页内存,page-locked memory
+可分页内存,pageable memory
+直接内存访问,direct memory access
+预取,prefetch
+缺页,page fault
+动态并行,dynamic parallelism
+核函数融合,kernel fusion
+程序实例,program instance
+掩码,mask
+寄存器堆,register file
+寄存器溢出,register spilling
+寄存器压力,register pressure
+活跃寄存器,live register
+寄存器堆虚拟化,register file virtualization
+操作数收集器,operand collector
+操作数收集,operand collection
+记分板,scoreboard
+指令发射,instruction issue
+指令重放,instruction replay
+结构冒险,structural hazard
+数据冒险,data hazard
+写后读,read after write
+读后写,write after read
+写后写,write after write
+旁路,bypassing
+仲裁器,arbiter
+交叉开关,crossbar
+标量化,scalarization
+统一变量,uniform variable
+仿射变量,affine variable
+缓存行,cache line
+缓存命中,cache hit
+缓存未命中,cache miss
+写直达,write through
+写直达,write-through
+写回,write back
+写回,write-back
+写分配,write allocate
+虚拟索引,virtually indexed
+虚拟标记,virtually tagged
+物理标记,physically tagged
+物理索引,physically indexed
+行缓冲区,row buffer
+预充电,precharge
+感应放大器,sense amplifier
+访存调度器,memory access scheduler
+细粒度多线程,fine-grained multithreading
+舍入误差,rounding error
+次正规数,subnormal number
+结合律,associativity
+存储字,word
+字节,byte
+比特,bit
+不同的存储字,different words
+同一个存储字,the same word
+地址空间,address space
+存储体宽度,bank width
+存储体编号,bank index
+内存带宽,memory bandwidth
+访存延迟,memory latency
+访问合并,access coalescing
+合并访问,coalesced access

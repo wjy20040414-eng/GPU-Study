@@ -1,0 +1,146 @@
+{
+  "release": "merged-02",
+  "origin": "https://github.com/STEAVETM/GPU-Course-Lab/tree/795751b36dba166e11d7e617ee4616ae639b4e5d",
+  "attribution": "STEAVETM / GPU-Course-Lab。按仓库说明保留来源，仅供个人非商用学习与研究。第三方材料权利归原权利人。",
+  "train": {
+    "file": "Toolbox/study-sft.jsonl.gz",
+    "format": "UTF-8 gzip JSON lines, id/q/a/kind and optional why",
+    "uncompressedSHA256": "0ced4e388fcff66ae4188cd8cb7221f434d8cecf94c238115de18e6f7879b4b6",
+    "sourceCounts": {
+      "suite-simple": 100,
+      "suite-hard": 300,
+      "suite-cuda": 30,
+      "calculation": 27,
+      "cann": 31,
+      "cuda-fill": 29,
+      "cuda-fix": 43,
+      "cuda-reference": 33,
+      "cuda": 105,
+      "gap": 110,
+      "homework-basic": 103,
+      "homework-bonus": 92,
+      "independent-60": 60,
+      "long-code": 200,
+      "original-1000": 1000,
+      "practice-30": 30,
+      "reserve": 825,
+      "self-authored": 3000,
+      "short-answer": 22,
+      "special": 25,
+      "synthesis": 60,
+      "textbook": 82
+    },
+    "defaultRows": 2306,
+    "optionalKeyRows": 4001,
+    "excluded": [
+      [
+        "cuda-fill/24",
+        "variant"
+      ],
+      [
+        "cuda-fix/37",
+        "variant"
+      ],
+      [
+        "cuda-fix/39",
+        "variant"
+      ],
+      [
+        "cuda-fix/40",
+        "variant"
+      ],
+      [
+        "cuda/50",
+        "variant"
+      ],
+      [
+        "cuda/52",
+        "variant"
+      ],
+      [
+        "cuda/53",
+        "variant"
+      ],
+      [
+        "cuda/99",
+        "variant"
+      ],
+      [
+        "cuda/100",
+        "variant"
+      ],
+      [
+        "special/6",
+        "variant"
+      ],
+      [
+        "special/7",
+        "variant"
+      ],
+      [
+        "special/8",
+        "variant"
+      ],
+      [
+        "special/11",
+        "variant"
+      ],
+      [
+        "special/12",
+        "variant"
+      ],
+      [
+        "special/14",
+        "variant"
+      ],
+      [
+        "special/15",
+        "variant"
+      ],
+      [
+        "special/16",
+        "variant"
+      ],
+      [
+        "special/18",
+        "variant"
+      ],
+      [
+        "special/19",
+        "variant"
+      ],
+      [
+        "special/20",
+        "variant"
+      ],
+      [
+        "special/22",
+        "variant"
+      ],
+      [
+        "special/23",
+        "variant"
+      ],
+      [
+        "special/24",
+        "variant"
+      ],
+      [
+        "special/27",
+        "close"
+      ]
+    ]
+  },
+  "practice": {
+    "file": "tests/practice.jsonl",
+    "rows": 252,
+    "sha256": "7e3c1b53b3a29d9f1cd831019c5e0ae12cdf1c569f1d24814d7131b2e8ca9cdd"
+  },
+  "heldout": {
+    "file": "tests/heldout.jsonl",
+    "rows": 259,
+    "sha256": "cf5dd3d3088f3c7a736c98944c5741cd90e05afab903db67ad735b7c402fb383",
+    "grading": "来源归入重复的题目跳过，需辨析及非标准字母答案进入人工复核。"
+  },
+  "screening": "已排除所有 suite-past 数据文件。对照本地历年材料、历史复习题、项目修复卷、B/C 卷的题面进行术语和数字归一化，按题干、整题和解答检查完全相同、字符五元组相似及长片段包含，删除候选内的同形变体。无法保证完全排除语义改写、翻译或原模型已有知识。"
+}

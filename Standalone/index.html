@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU Study · 离线助手</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/ui.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 36 36" class="logo" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="#11674e"/><path d="M9 9h8v8H9zm10 0h8v8h-8zm-10 10h8v8H9z" fill="#effbf1"/><circle cx="23" cy="23" r="4" fill="#b5ea76"/></svg>GPU Study</div>
+  <span class="division">离线助手</span>
+  <nav><a href="/search" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>资料速查</a><button id="quit"><svg viewBox="0 0 24 24"><path d="M12 2v10m-6-7a9 9 0 1 0 12 0"/></svg>退出助手</button></nav>
+</div></header>
+<main class="wrap">
+  <div class="heading"><h1>GPU 架构与编程</h1><div id="status" role="status"><span class="dot"></span><span id="detail">正在连接本机服务</span></div></div>
+  <div class="grid">
+    <section class="card input">
+      <div class="cardhead"><h2>题目</h2><button id="next"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>下一题</button></div>
+      <div class="work">
+        <input id="file" type="file" accept="image/png,image/jpeg" hidden>
+        <button class="drop" id="drop">
+          <svg class="pic" viewBox="0 0 42 42" aria-hidden="true"><rect x="5" y="7" width="32" height="28" rx="5"/><circle cx="15" cy="16" r="3"/><path d="m6 30 8-7 6 5 8-9 9 9"/></svg>
+          <strong>粘贴或拖入一张题图</strong><span><kbd>Ctrl</kbd> + <kbd>V</kbd>　或点击选择 PNG / JPG</span>
+        </button>
+        <div class="preview" id="preview" hidden>
+          <button id="large" title="放大题图"><img id="thumb" alt="题图预览"></button>
+          <button id="remove" aria-label="移除图片" title="移除图片">×</button>
+        </div>
+        <label for="text">题目文字<span id="count">0 / 7500</span></label>
+        <textarea id="text" maxlength="7500" placeholder="直接输入题目，或补充截图里的公共条件、代码和选项。" spellcheck="false"></textarea>
+        <div class="controls"><label class="toggle"><input id="blind" type="checkbox">隐藏历年题参考</label>
+          <button id="submit" class="primary" disabled><span>开始答题</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
+        <div id="msg" role="alert" hidden></div>
+      </div>
+    </section>
+    <section class="card output">
+      <div class="cardhead"><h2>本题答案</h2><div class="tools">
+        <button id="review" disabled><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>复核</button>
+        <button id="copy" disabled><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h10"/></svg><span>复制</span></button></div>
+      </div>
+      <div class="view" aria-live="polite">
+        <div class="empty" id="empty">
+          <svg class="stack" viewBox="0 0 135 103" aria-hidden="true">
+            <path d="m14 67 53 27 54-27-54-27z" fill="#e7f1e9" stroke="#accabd"/><path d="m14 53 53 27 54-27-54-27z" fill="#d2e7da" stroke="#90b7a6"/>
+            <path d="m14 39 53 27 54-27-54-27z" fill="#f1fbef" stroke="#47896e"/><path d="m27 32 54 27m-40-34 53 27M54 18l54 27m-80 1 53-27M41 53l54-27M54 60l54-27" fill="none" stroke="#8fbfad"/>
+            <path d="m54 45 13 7 14-7-14-7z" fill="#13765b"/><path d="m81 32 13 7 14-7-14-7z" fill="#a7d86d"/>
+          </svg>
+          <h3>提交后在这里查看答案</h3>
+          <p>每道题独立处理，上一题的内容不会带入下一题。</p>
+        </div>
+        <div id="pending" class="empty" hidden><span class="loader"></span><h3 id="phase">正在处理题目</h3><p id="timer"></p><button id="cancel">停止本题</button></div>
+        <article id="result" hidden><div id="meta"></div><div id="choice"></div><div id="answer"></div><details id="prior" hidden><summary>查看首次回答</summary><div id="previous"></div></details></article>
+      </div>
+    </section>
+  </div>
+  <footer><span>Qwen3.5 4B　·　32K　·　本机运行</span><span>Ctrl + Enter 提交　 /　 Alt + N 下一题</span></footer>
+</main>
+<dialog id="zoom"><button id="closeZoom" aria-label="关闭大图">×</button><img id="full" alt="完整题目"></dialog>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Only local caches, historical outputs and raw training checkpoints.
+/*.zip
+/Model/LoRA/
+/Toolbox/.sync-deps/
+__pycache__/
+*.pyc
+*.log
+*.pid
+/gpu_general10_261227.ps1
+/GPU-第二次后训练-*
+
+# Download the packaged runtime and weights from GitHub Releases.
+/Model/*.gguf
+/Runtime/*.dll
+/Runtime/llama-server.exe
+/Standalone/node.exe
+*.zip.*
