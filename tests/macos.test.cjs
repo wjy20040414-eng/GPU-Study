@@ -74,6 +74,17 @@ test('the Mac package uses the same released weights as the Windows base',()=>{
  a.equal(cfg.parts.length,35);
 });
 
+test('Mac workers share limited cores without oversubscribing the host',()=>{
+ const {threads,flags}=runtime();
+ const values=['-t','5','-tb','5','--poll','0'];
+ const small=flags(values,'/data','CPU',false,3);
+ for(const key of ['-t','-tb'])a.ok(Number(small[small.indexOf(key)+1])<=2);
+ const bge=threads(values,3,true);
+ a.deepEqual(bge,['-t','1','-tb','1','--poll','0']);
+ a.deepEqual(threads(values,12,false),values);
+ a.equal(threads(values,1,false)[1],'1');
+ a.equal(values[1],'5');
+});
 test('Mac CPU does not run a full warmup before serving and diagnostics are opt-in',()=>{
  const cli=['-m','Model/test.gguf','--log-disable'];
  const {flags}=runtime();

@@ -11,7 +11,7 @@ concurrency:
 jobs:
   package:
     name: Build universal Finder app
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
+          - os: macos-latest
             arch: arm64
           - os: macos-15-intel
             arch: x64
@@ -56,6 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sw_vers
+          sysctl hw.logicalcpu hw.memsize
           cd dist
           shasum -a 256 -c *.zip.sha256
           ditto -x -k GPU-Study-*.zip "$RUNNER_TEMP/测试 folder"

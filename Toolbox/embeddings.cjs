@@ -16,7 +16,9 @@ function stop() {
   if (worker?.exitCode === null) worker.kill();
 }
 async function start() {
-  const local = process.platform==='darwin' ? require('../macos/runtime.cjs').locations(root) : null;
+  const mac = process.platform==='darwin' ? require('../macos/runtime.cjs') : null;
+  const local = mac?.locations(root);
+  const trace = mac && process.argv.includes('--headless') && process.env.GPU_STUDY_DIAGNOSTICS==='1';
   const token = randomBytes(24).toString('hex');
   const args = [
     '-m',
@@ -56,7 +58,9 @@ async function start() {
     '0',
     '--log-disable',
   ];
-  const w = spawn(local?.server || path.join(root, 'Runtime', 'llama-server.exe'), args, {
+  const flags=mac?mac.threads([...args,'--no-warmup'],undefined,true):args;
+  const started=Date.now();
+  const w = spawn(local?.server || path.join(root, 'Runtime', 'llama-server.exe'), flags, {
     cwd: root,
     windowsHide: true,
     stdio: 'ignore',
@@ -74,7 +78,15 @@ async function start() {
   }
   w.once('error', offline);
   w.once('exit', offline);
-  for (let i = 0; i < 100 && !failed; i++) {
+  if(trace){
+    console.error('BGE worker',w.pid,'threads',flags[flags.indexOf('-t')+1]);
+    w.once('exit',(code,signal)=>console.error('BGE exit',code,signal));
+  }
+  let last='';
+  function status(msg){
+    if(trace && msg!==last){console.error('BGE',Date.now()-started,'ms',msg);last=msg}
+  }
+  for (let i = 0; !failed && (mac ? Date.now()-started<150000 : i<100); i++) {
     await delay(180);
     try {
       const res = await fetch('http://' + host + ':' + v + '/health', {
@@ -82,15 +94,17 @@ async function start() {
         redirect: 'error',
         signal: AbortSignal.timeout(1500),
       });
+      status('health '+res.status);
       if (res.ok && !failed) {
         configure({ s: token, v });
         const sample = await lookup('矩阵分块的计算与共享内存', new AbortController().signal);
+        status('dense search '+sample.dense);
         if (sample.dense && !failed) {
           online = true;
           return;
         }
       }
-    } catch {}
+    } catch (error) { status(error.cause?.code||error.name); }
   }
   stop();
   throw Error('embedding service unavailable');

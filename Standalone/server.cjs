@@ -67,7 +67,7 @@ async function load(device,vision,adapter){
   const label=mac&&gpu?'Metal':device;
   state.detail='正在加载 '+label+' 模型'+(vision?'和视觉组件':'和文字识别');
   const child=spawn(local?.server||path.join(root,'Runtime','llama-server.exe'),flags,{cwd:root,windowsHide:true,stdio:trace?['ignore','inherit','inherit']:'ignore'});
-  if(trace)console.error('Loading',label,'vision',vision,'PID',child.pid);
+  if(trace)console.error('Loading',label,'vision',vision,'PID',child.pid,'threads',flags[flags.indexOf('-t')+1]);
   model=child;
   let exited=false;
   child.on('error',e=>{exited=true;if(trace)console.error('Worker spawn:',e.code)});
@@ -77,7 +77,7 @@ async function load(device,vision,adapter){
     if(child===model&&!quitting&&state.status==='ready')Object.assign(state,{status:'error',detail:errorText});
   });
   let lastError='';
-  const startTime=Date.now(),until=startTime+(gpu?105000:135000);
+  const startTime=Date.now(),until=startTime+(mac?(gpu?150000:420000):(gpu?105000:135000));
   const sample=trace?setTimeout(()=>{
     if(!exited&&child.pid){
       const proc=spawn('/usr/bin/sample',[String(child.pid),'1','10','-file',path.join(process.env.RUNNER_TEMP||'/tmp','gpu-study.sample')],{stdio:'ignore'});

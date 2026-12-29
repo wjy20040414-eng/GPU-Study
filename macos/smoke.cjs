@@ -17,7 +17,7 @@ function idle(port){
 }
 async function api(route,body,urlBase=url){
   const res=await fetch(urlBase+route,{method:body?'POST':'GET',headers:{'Origin':url,'X-GPU-Study':'1','Content-Type':'application/json'},
-    body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(body?145000:3800)});
+    body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(route==='/v1/chat/completions'?420000:(body?145000:3800))});
   assert.equal(res.status,200,route);
   return res.json();
 }

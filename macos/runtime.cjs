@@ -24,8 +24,14 @@ async function devices(server) {
   } catch { return ['CPU']; }
 }
 
-function flags(input, dir, device, diagnostics=false) {
-  const args = input.filter(v=>!diagnostics || v!=='--log-disable').map(v=>v.startsWith('Model/') ? path.join(dir,v.slice(6)) : v);
+// Keep a core for the web server on smaller machines. BGE processes one query at a time.
+function threads(input, cores=os.availableParallelism(), embedding=false) {
+  const cap=embedding?(cores<=4?1:3):Math.max(1,cores-1);
+  return input.map((v,i)=>['-t','-tb'].includes(input[i-1])?String(Math.min(cap,Number(v))):v);
+}
+
+function flags(input, dir, device, diagnostics=false, cores=os.availableParallelism()) {
+  const args = threads(input,cores).filter(v=>!diagnostics || v!=='--log-disable').map(v=>v.startsWith('Model/') ? path.join(dir,v.slice(6)) : v);
   if (device==='CPU') {
     return args.concat('--no-warmup','--device','none','-ngl','0','--no-op-offload','--no-kv-offload','--no-repack');
   }
@@ -33,4 +39,4 @@ function flags(input, dir, device, diagnostics=false) {
     .concat('--device',device,'-ngl','99');
 }
 
-module.exports={locations,plan,devices,flags};
+module.exports={locations,plan,devices,flags,threads};
