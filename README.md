@@ -1,14 +1,14 @@
-# GPU-Study 离线助手 · V2.0.2
+# GPU-Study 离线助手 · V2.0.3
 
 在 Windows 上离线解答 GPU 架构与编程问题。支持粘贴题图、中文和英文输入、课件检索、专业计算与答案复核。独立版内置 Qwen3.5-4B、课程 LoRA、视觉投影、BGE 和 OCR，DSH NEXT 为可选入口。
 
-## v2.0.2 增量更新
+## v2.0.3 累积更新
 
-新增离线 BGE + MLP 计算判断与公式检查。保留原模型、运行库和启动方式，新增模块只在原流程尚未得出结论时尝试补充计算。
+沿用 BGE + MLP 计算判断，新增按线程枚举和公式复算，改进分支掩码、控制流、窗口复用、访存、矩阵运算与资源约束的处理。补丁复用本地模型和原启动方式。
 
-- **已有 v2.0.1**　[下载 Windows 补丁](https://github.com/wjy20040414-eng/GPU-Study/releases/download/v2.0.2/GPU-Study-v2.0.2-Patch-Windows.zip)，按[安装与回退说明](UPDATE-v2.0.2.md)把补丁中 `GPU-Study` 文件夹内的内容合并到原目录。
-- **首次安装**　先按下节安装 v2.0.1 完整版，再应用 v2.0.2 补丁。下载脚本和原有 36 个分卷仍用于安装基础版。
-- **核对文件**　[补丁 SHA-256](https://github.com/wjy20040414-eng/GPU-Study/releases/download/v2.0.2/GPU-Study-v2.0.2-Patch-Windows.zip.sha256) 和 [更新文件清单](V202-patch.json)。
+- **已有 v2.0.1 或 v2.0.2**　[下载 Windows 累积补丁](https://github.com/wjy20040414-eng/GPU-Study/releases/download/v2.0.3/GPU-Study-v2.0.3-Patch-Windows.zip)，按[安装和回退说明](UPDATE-v2.0.3.md)将补丁内容合并到原目录。
+- **首次安装**　先按下节安装 v2.0.1 完整版，再直接应用 v2.0.3 补丁。原有 36 个分卷仍用于安装基础版。
+- **核对文件**　[补丁 SHA-256](https://github.com/wjy20040414-eng/GPU-Study/releases/download/v2.0.3/GPU-Study-v2.0.3-Patch-Windows.zip.sha256) 和 [更新清单](V203-patch.json)。
 
 ## 下载 v2.0.1 Windows 基础版
 

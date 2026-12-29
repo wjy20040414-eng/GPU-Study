@@ -78,7 +78,7 @@ function coverage(q){
  const gx=Math.ceil(w/bx),gy=Math.ceil(h/by),blocks=gx*gy,n=blocks*bx*by;
  if(!Number.isSafeInteger(n))return null;
  const goal=s.split(/[。;?]/).filter(Boolean).at(-1)||'';
- if(/最右一列|下方一行|左边|最左|上方|最上|左上|右上|左下|第一(?:行|列|块)|边缘块|角落|最后一(?:行|列)|最右侧|最下侧|部分越界|全(?:部)?越界|倒数|最右边|块编号|最底|以外|每个?(?:block|块|线程块)(?:中|里|内)?(?:有)?多少|只统|只算|仅|最低|剩下/.test(s))return null;
+ if(/同时越界|均越界|都越界|最右一列|下方一行|左边|最左|上方|最上|左上|右上|左下|第一(?:行|列|块)|边缘块|角落|最后一(?:行|列)|最右侧|最下侧|部分越界|全(?:部)?越界|倒数|最右边|块编号|最底|以外|每个?(?:block|块|线程块)(?:中|里|内)?(?:有)?多少|只统|只算|仅|最低|剩下/.test(s))return null;
  const tail=/最?右下(?:方|角|端)?|尾块|末块|最后(?:一|这|那)(?:个)?(?:线程块|block|块)|末尾的?(?:线程块|block|块)/.test(s);
  if(tail&&/整个(?:grid|网格)|全网格/.test(s))return null;
  const why='网格为 ⌈'+w+'/'+bx+'⌉×⌈'+h+'/'+by+'⌉='+gx+'×'+gy+'，共 '+blocks+' 块。';

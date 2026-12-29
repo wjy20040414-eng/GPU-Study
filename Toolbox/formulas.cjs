@@ -612,6 +612,8 @@ const Engine = (() => {
         /(\d+)\s*(?:pixels?\s*)?(?:in|along)\s*(?:the )?y\b/,
         /\bm(?:'s value is|\s*=)\s*(\d+)/,
       );
+      // Grid coverage by one worker per element does not hold for packed workers.
+      if (/(?:每个?线程|线程[a-z])(?:负责|计算|处理|装入)(?:连续的?)?(?:[2-9]|\d{2,})个?(?:项|元素|像素)|同时越界|均越界|都越界/.test(s.replace(/\s/g, ''))) return null;
       const BL = num(
         s,
         /(\d+)\s*(?:个)?\s*(?:线程块|(?:thread )?blocks?)\b/,
@@ -646,6 +648,7 @@ const Engine = (() => {
       if (BL && !v.W && v.B && pos(BL, v.B, v.Y, v.U) && !ov.W) {
         let vars = ans({ BL, B: v.B, Y: v.Y, U: v.U }),
           { B, Y, U } = vars;
+        if (/(?:最后(?:一|1)?个?|末尾)(?:启动的)?线程的?(?:全局)?(?:编号|下标|索引)|最大(?:的)?全局(?:编号|下标|索引)/.test(s.replace(/\s/g, ''))) return null;
         let c = ceil((B * Y) / U);
         return result(
           'grid',

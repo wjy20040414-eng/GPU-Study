@@ -8,6 +8,15 @@ function transfer({q,options,rule,call}){
   // cudaMemcpy(dst,src,n,kind), n measured in bytes. Resolve the
   // address spaces from the stem, never from conventional variable names.
   const host=q.match(/(\w+)(?:为|是)(?:普通)?主机/),dev=q.match(/(\w+)(?:为|是)(?:普通)?设备/),size=q.match(/(\w+)(?:为|是)字节数/);
+  const h=host||q.match(/主机(?:端)?(?:已经生成|上)?(?:输入|输出)?(?:数组|指针|缓冲区)(\w+)/);
+  const d=dev||q.match(/设备(?:端)?(?:输入|输出)?(?:数组|缓冲区|指针)(\w+)/);
+  const direction=[...q.matchAll(/(主机|设备)(?:到|至|→)(主机|设备)/g)];
+  if(h&&d&&h[1]!==d[1]&&direction.length===1&&!/下标|偏移|元素|异步|部分|字节数为/.test(q)){
+    const [_,src,dst]=direction[0],names={主机:h[1],设备:d[1]};
+    const args=options.map(x=>x.match(/^cudaMemcpy\((\w+),(\w+),(\w+),cudaMemcpy(?:Device|Host)To(?:Device|Host)\)$/));
+    if(src===dst||args.some(x=>!x)||new Set(args.map(x=>x[3])).size!==1||size&&size[1]!==args[0][3])return;
+    return call(copyKind,'cudaMemcpy 先传目标 '+names[dst]+'，再传源 '+names[src]+'，方向由源指向目标。','cudaMemcpy',[names[dst],names[src],args[0][3],src==='主机'?'cudaMemcpyHostToDevice':'cudaMemcpyDeviceToHost']);
+  }
   if(host&&dev&&size&&/复制|拷贝|cudaMemcpy/.test(q)&&host[1]!==dev[1]){
     const owner=new Map([[host[1],'Host'],[dev[1],'Device']]);
     return rule(copyKind,'cudaMemcpy 依次传目标、源、字节数、方向。方向由源所在空间指向目标所在空间。',s=>{
@@ -126,6 +135,16 @@ function events({q,rule}){
 }
 module.exports=ctx=>{
   const {q,prompt,options,rule,name,call,facts}=ctx;
+  if(/(?:1个|一个|同一)(?:线程)?块内/.test(q)&&/(?:全部|所有)线程/.test(q)&&/(?:必定|一定|总是)相同/.test(q)&&!/可能|不一定|不同块/.test(q))
+    return rule('线程层次','块坐标及网格和块的尺寸由同一块的线程共享。线程坐标、线性编号和 lane 值可以不同。',s=>{
+      if(/^(?:blockIdx|blockDim|gridDim)\.[xyz]$/.test(s))return true;
+      if(/^threadIdx\.[xyz]$|^(?:块内)?(?:线程的?)?(?:线性)?编号$|^lane(?:号|编号)(?:$|.*唯一且相同$)/i.test(s))return false;
+      return null;
+    });
+  if(/共享(?:内存|数组)|sharedmemory/i.test(q)&&/块内|同一块/.test(q)&&/合理|正确|可行|恰当/.test(q))
+    return facts('共享内存与同步','块内协作可以复用已装入的数据。跨线程消费前按需同步，块内屏障不能协调任意两个线程块。',
+      /^(?:将|让)?(?:同一|一个)?(?:小)?块内的?数据(?:复用|用于多次计算)$|^(?:加载|装入|读入)后(?:按需|在需要时)(?:执行|使用)(?:全块|块内)屏障$/,
+      /^(?:以|用)(?:块内同步|块内屏障|__syncthreads\(\))(?:代替|替代).*(?:跨块|两块间|全局).*屏障$|^允许.*提前退出后仍依赖.*(?:装入|载入|加载).*数据$/);
   let m;
   if(/\benables?\s+peer\s+(?:memory\s+)?access\b/i.test(prompt)&&/\b(?:API|function|call)\b/i.test(prompt)&&!/query|check|disable|whether/i.test(prompt))
     return name(peerKind,'cudaDeviceEnablePeerAccess 在当前设备启用对指定设备的访问。','cudaDeviceEnablePeerAccess');

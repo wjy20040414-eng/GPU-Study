@@ -76,6 +76,13 @@ function parse(stem){
   return analyze(pairs,entry,exit);
 }
 function relation(g,str){
+  const edge=fold(str).match(/^(\w+)→(\w+)(不?)(?:是|为|属于)(?:一条)?(?:控制流)?(回边|边)[。.]?$/);
+  if(edge){
+    const [,a,b,no,type]=edge;
+    if(!g.dom.has(a)||!g.dom.has(b))return null;
+    const yes=(type==='回边'?g.back:g.edges).includes(a+'→'+b);
+    return no?!yes:yes;
+  }
   const text=fold(str).replace(/节点|结点|基本块|[。.]$/g,'').replace(/([a-zA-Z_0-9]+)支配自身/g,'$1支配$1');
   const m=text.match(/^(\w+)(不?)(?:是|为)(\w+)的(直接|立即|严格)?(后)?支配(?:者|点)?$/)||
     text.match(/^(\w+)(不?)(?:(直接|立即|严格)?(后)?支配)(\w+)$/);
@@ -89,7 +96,7 @@ function relation(g,str){
 }
 function pack(p,g,items,why,kind){
   const value=items.join('、')||'空集';
-  const list=s=>fold(s).replace(/节点|结点|基本块|^PC=|[{}()[\]。]/g,'').replace(/^(?:EXIT\*|虚拟EXIT|统一出口)$/i,EXIT).split(/[、,和与]/).sort().join(',');
+  const list=s=>fold(s).replace(/^仅(?:有)?(?=\w+→)|^只有(?=\w+→)|节点|结点|基本块|^PC=|[{}()[\]。]/g,'').replace(/^(?:EXIT\*|虚拟EXIT|统一出口)$/i,EXIT).split(/[、,和与]/).sort().join(',');
   let choice='';
   if(p.keys.length){
     const hits=p.keys.filter(k=>list(p.opts[k])===list(value));
@@ -104,7 +111,7 @@ function pack(p,g,items,why,kind){
   return {kind,choice,value,why,trace,unit:'',reply:(choice?choice+'\n':'')+value+'。'+why};
 }
 function solve(p){
-  if(p.broken||!/(?:控制流图|支配|后继|前驱|回边|自然循环|汇合点|收敛点|CFG|ipdom|idom)/i.test(p.stem))return;
+  if(p.broken||!/(?:控制流图|控制流边|支配|后继|前驱|回边|自然循环|汇合点|收敛点|CFG|ipdom|idom)/i.test(p.stem+' '+Object.values(p.opts||{}).join(' ')))return;
   if(!/(?:→|--?>|=>|⟶|⟹|➡|⇒|指向|分支至|分支到)/.test(p.stem))return;
   const q=fold(p.prompt).split(/[。;?!]/).filter(Boolean).at(-1)||'';
   // A candidate edge in a question is not an additional edge in the graph.
@@ -122,13 +129,13 @@ function solve(p){
     return pack(p,g,count?[String(items.length)]:items,why+(count?' '+items.join('、')+'。':''),kind);
   };
   if(/分别|哪一项不能|不属于|不支配/.test(q))return null;
-  if(p.keys.length&&p.keys.some(k=>/支配/.test(p.opts[k]))){
+  if(p.keys.length&&p.keys.some(k=>/支配|(?:是|为|属于)(?:一条)?回边/.test(p.opts[k]))){
     const claims=p.keys.map(k=>relation(g,p.opts[k]));
     if(claims.includes(null))return null;
     const invert=p.negative||/错误|不正确|不成立/.test(q);
     const choice=p.keys.filter((k,i)=>claims[i]!==invert).join('');
     if(!choice||p.mode==='single'&&choice.length!==1)return null;
-    const why='以 '+g.entry+' 为入口。支配看所有入口路径，后支配看所有通向出口的路径。'+
+    const why='以 '+g.entry+' 为入口。支配看所有入口路径，后支配看所有通向出口的路径。'+(p.keys.some(k=>/回边/.test(p.opts[k]))?'回边要求终点支配起点。':'')+
       p.keys.map((k,i)=>k+(claims[i]?' 成立':' 不成立')).join('，')+'。';
     return {choice,kind:'控制流逐项核对',value:choice,reply:choice+'\n'+why,why,unit:''};
   }
@@ -142,7 +149,7 @@ function solve(p){
   }
   if(/回边/.test(q))return send(g.back,'对每条边 u→v 检查 v 是否支配 u，成立才计为回边。','CFG 回边');
   if(/前驱|后继/.test(q)&&!/间接|所有路径/.test(q)){
-    const m=q.match(/(\w+)的?(?:直接)?(前驱|后继)/);
+    const m=q.match(/(\w+)(?:的|有(?:多少|几)个?)?(?:直接)?(前驱|后继)/);
     if(!m||!g.dom.has(m[1]))return null;
     return send((m[2]==='前驱'?g.pred:g.succ).get(m[1]),'按有向边的入边或出边统计相邻基本块，重复边只算一次。','CFG 相邻节点');
   }

@@ -6,6 +6,10 @@ const negative = /不正确|不成立|错误的|有误|不属于|不符合|不�
 // A restriction on counted work is different from a request to pick false statements.
 function reverse(prompt) {
   const ask=prompt.slice(-420)
+    .replace(/跨块不能(?:组束|合并|混编)(?=[,，。;；])/g,' ')
+    .replace(/(?:但|且|规定)不能(?:混合|合并|混编)不同(?:\s*PC|路径)(?:的线程)?(?=[,，。;；])/gi,' ')
+    .replace(/不能(?:把|将)不同(?:\s*PC\s*|路径)(?:的线程)?(?:放进|放入|编入|合并到|混入)同一(?:个)?(?:束|warp)(?=[,，。;；])/gi,' ')
+    .replace(/(?:不同\s*PC|PC\s*不同|不同路径)(?:的线程)?不能(?:混合|合并|混编)(?=[,，。;；])/gi,' ')
     .replace(/(?:传输|计算|拷贝|复制|通信|访存)(?:过程)?不能(?:与|和)(?:传输|计算|拷贝|复制|通信|访存)(?:相互)?(?:重叠|并行)(?=[,，。;；])/g,' ').replace(/\x60{3}[\s\S]*?\x60{3}/g,' ')
     .replace(/\b(?:halo(?: cells?)?|padding|padded zeros?|out.of.bounds (?:cells?|multiplications?))\s+(?:are|is|do|does)\s+not\s+(?:count(?:ed)?|treated|included)\b/gi,' ')
     .replace(/\b(?:do not count|not counting|not including|not taking into account)\s+(?:halo|padding|padded|out.of.bounds)\b/gi,' ')

@@ -1,0 +1,79 @@
+{
+  "version": "v2.0.3",
+  "type": "windows-cumulative",
+  "requiresAny": [
+    "v2.0.1",
+    "v2.0.2"
+  ],
+  "baseCommits": {
+    "v2.0.1": "87b5e96c2e13c3325719317069820bb5c941fffd",
+    "v2.0.2": "60ade56018b5442b7d23e8355db9370486bbb616"
+  },
+  "sha256": {
+    "Toolbox/calc-checks.cjs": "f2cdb35d11f774348e5f78221d6a78dc216eaf7674128b6dbe5daba2d9b08358",
+    "Toolbox/calc-mlp.cjs": "ef205c68851eb9e70fbb5d2a72e440088420dc2e7f287b53fc35fa87e437d179",
+    "Toolbox/calc-mlp.json": "20bb598f3cffb7442ee6736a053828bae3fa3a0db2aec16faeffacd87dbb6909",
+    "Toolbox/cfg.cjs": "d6e1b0eb8094cb90652be52812854cd3845faced9b265ec1f2f6609c36f122b2",
+    "Toolbox/formulas.cjs": "3f62c488e018cf90670213c92289e199f065c800675c724b6240c00e67b8c7fb",
+    "Toolbox/intent-policy.cjs": "58d7105903a97c7d1088c6697ee6117b64be3e5d5f3e76b49ed338762c566e55",
+    "Toolbox/paper.cjs": "b679f49687048ae4ce8ac7e449098a5dc71388eed6b8cd5e7a7a94cfaecdd2d7",
+    "Toolbox/parallel-basic.cjs": "f3f968ad2d421961991e008e3e39e4041b82e71cd76dba5a67a97085b6ece4ee",
+    "Toolbox/parallel-counts.cjs": "0a62532c2ddb54efc5a7b4b19437b569d8d9d6a41bb6d250cf2e7e19a48fb13e",
+    "Toolbox/parallel-memory.cjs": "a40416cf0e729c3b6440862f7f37200e2b50329172cacddd30c6c5a4bb838bcb",
+    "Toolbox/parallel-parse.cjs": "005b8a2eaf6c2842adcc7d09bada8b2596ec6c223167b59a728fd71dda63614d",
+    "Toolbox/parallel-shape.cjs": "47bfc31cd5443da942450ae2172f3b4404ca32c4ce4514e68a7bf338b448ed0c",
+    "Toolbox/parallel-simt.cjs": "6006930fc84ae8501e715dfa874d81cae886e26813950ee4e2060ad2cb845c91",
+    "Toolbox/pipeline.cjs": "475ef26ef4501d7c367d84e0465484841c1dfb9f5bf76c6c72f6aa7b9c6af3fd",
+    "Toolbox/v13-grid.cjs": "5ffd98437b36c16d3eb0dba2995b815e6a4a46917b3fbb99fd03f58046537234",
+    "Toolbox/v2-semantics-ascend.cjs": "456568f68cf7801d629a4cc52934241e73d7fd122455d8001fbfc47da212eaf8",
+    "Toolbox/v2-semantics-cuda.cjs": "f477a1319af585104876531d8aef5ed95669ce6910337b16edb9ff719833e250",
+    "Toolbox/v2-spatial-grid.cjs": "6224c0504dfb5cb4d07b771c75e4902186fc965caf23b1e669c69dea1f4fed66",
+    "Toolbox/v2-spatial-memory.cjs": "b23634352e538f6c5e34dd8be7cbf4d6e11012cfdda80d72857ade8e41d9ff9d"
+  },
+  "previous": {
+    "v2.0.1": {
+      "Toolbox/calc-checks.cjs": null,
+      "Toolbox/calc-mlp.cjs": null,
+      "Toolbox/calc-mlp.json": null,
+      "Toolbox/cfg.cjs": "eba24bf39401afc46b309672f92663adc77496322958f74d9aea1a00f1ce405e",
+      "Toolbox/formulas.cjs": "c2c30c972dc526351e44e7ba2951540c0fe4f7a47b7c50ddf40311d75e510b44",
+      "Toolbox/intent-policy.cjs": "17c1d3ca94377a4592b7895d04683dcd06e92ad1398f4d07bde2b94df09d6c6f",
+      "Toolbox/paper.cjs": "67cc087dee77ff7d4958c5db52592168493a17906e4901ae91716c04050b3ac2",
+      "Toolbox/parallel-basic.cjs": null,
+      "Toolbox/parallel-counts.cjs": null,
+      "Toolbox/parallel-memory.cjs": null,
+      "Toolbox/parallel-parse.cjs": null,
+      "Toolbox/parallel-shape.cjs": null,
+      "Toolbox/parallel-simt.cjs": null,
+      "Toolbox/pipeline.cjs": "ca826714a618ca6781ff6b1e8b57c7c4934752b3993743d0516eb55e5a8604d0",
+      "Toolbox/v13-grid.cjs": "7b3c46e6ac7233f340797f839ae5032fbcae7832f86f708bfe8a9a3db400b6d8",
+      "Toolbox/v2-semantics-ascend.cjs": "4b9e33f4a22422a8c7abb513463c2f852753a97e0d2c2f87610cf4a9549545c6",
+      "Toolbox/v2-semantics-cuda.cjs": "7414160a8cab1fb11776f73c65d4328b237fab43aa71296784bf1be6286bdbc7",
+      "Toolbox/v2-spatial-grid.cjs": "51abc5e890bc5f3962eb0c0b7af1791270a05075a393d62b5c8aed2a566e561a",
+      "Toolbox/v2-spatial-memory.cjs": "65132c42a1f68d3a09aa2a648626f875eb4240daf0a3ae1ac44c6b848bbe0a18"
+    },
+    "v2.0.2": {
+      "Toolbox/calc-checks.cjs": "11a513b143def58d4a9c07174e043fe69ea26c20dccecef3b8ebed7f2ec02622",
+      "Toolbox/calc-mlp.cjs": "ef205c68851eb9e70fbb5d2a72e440088420dc2e7f287b53fc35fa87e437d179",
+      "Toolbox/calc-mlp.json": "20bb598f3cffb7442ee6736a053828bae3fa3a0db2aec16faeffacd87dbb6909",
+      "Toolbox/cfg.cjs": "eba24bf39401afc46b309672f92663adc77496322958f74d9aea1a00f1ce405e",
+      "Toolbox/formulas.cjs": "c2c30c972dc526351e44e7ba2951540c0fe4f7a47b7c50ddf40311d75e510b44",
+      "Toolbox/intent-policy.cjs": "17c1d3ca94377a4592b7895d04683dcd06e92ad1398f4d07bde2b94df09d6c6f",
+      "Toolbox/paper.cjs": "67cc087dee77ff7d4958c5db52592168493a17906e4901ae91716c04050b3ac2",
+      "Toolbox/parallel-basic.cjs": null,
+      "Toolbox/parallel-counts.cjs": null,
+      "Toolbox/parallel-memory.cjs": null,
+      "Toolbox/parallel-parse.cjs": null,
+      "Toolbox/parallel-shape.cjs": null,
+      "Toolbox/parallel-simt.cjs": null,
+      "Toolbox/pipeline.cjs": "475ef26ef4501d7c367d84e0465484841c1dfb9f5bf76c6c72f6aa7b9c6af3fd",
+      "Toolbox/v13-grid.cjs": "7b3c46e6ac7233f340797f839ae5032fbcae7832f86f708bfe8a9a3db400b6d8",
+      "Toolbox/v2-semantics-ascend.cjs": "4b9e33f4a22422a8c7abb513463c2f852753a97e0d2c2f87610cf4a9549545c6",
+      "Toolbox/v2-semantics-cuda.cjs": "7414160a8cab1fb11776f73c65d4328b237fab43aa71296784bf1be6286bdbc7",
+      "Toolbox/v2-spatial-grid.cjs": "51abc5e890bc5f3962eb0c0b7af1791270a05075a393d62b5c8aed2a566e561a",
+      "Toolbox/v2-spatial-memory.cjs": "65132c42a1f68d3a09aa2a648626f875eb4240daf0a3ae1ac44c6b848bbe0a18"
+    }
+  },
+  "encoder": "bge-small-zh-v1.5-q8_0.gguf",
+  "encoderSha256": "5a88d266870fbd27c6f329df60de80e2d4cf3bbd5e6f080bd5c1b2e5abb12039"
+}

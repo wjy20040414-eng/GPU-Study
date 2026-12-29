@@ -31,13 +31,20 @@ function address(expr,check){
 }
 function lanes(a){
  const {one,many,s,nat,requireFact:check}=a;
+ const members=s.match(/(?:仅有?|只有)(?:编号为)?lane(?:号|为|=)?(\d+(?:[,、]\d+)+)(?:的线程)?(?:读|访问)/);
+ if(members){
+  const v=members[1].split(/[,、]/).map(Number);
+  const bound=one(/(\d+)个?(?:lane|线程)(?!块|束)/,/warp(?:大小|宽度|宽)(?:是|为|=)?(\d+)/)??32;
+  check(v.length<=128&&new Set(v).size===v.length&&v.every(i=>i<bound)&&!/掩码|非活跃|退出|未激活/.test(s));
+  return v;
+ }
  const [lo,hi]=many(/(?:lane|线程)(?:[a-z])?(?:编号)?(?:为|从|取)?(\d+)(?:至|到|~|-)(\d+)/);
  const width=one(/(\d+)个?(?:活跃)?(?:lane|线程)(?!块|束)/,/warp(?:大小|宽度|宽)(?:是|为|=)?(\d+)/);
  if(nat(lo,hi)){
   check(!/非活跃|不活跃|未活跃|不参与|未参与|禁用|屏蔽/.test(s)&&lo<=hi&&hi<128);
   return Array.from({length:hi-lo+1},(_,i)=>lo+i);
  }
- check(!/部分|仅前|前一半|奇数|偶数编号|半束|半个|掩码|不全|条件执行|不参与|退出|未激活|不活跃|lane[<>]|lane号为/.test(s));
+ check(!/(?:只有|仅有?)lane|部分|仅前|前一半|奇数|偶数编号|半束|半个|掩码|不全|条件执行|不参与|退出|未激活|不活跃|lane[<>]|lane号为/.test(s));
  const n=width??(/warp|线程束/.test(s)?32:null);
  check(Number.isInteger(n)&&n>0&&n<=128);
  return Array.from({length:n},(_,i)=>i);

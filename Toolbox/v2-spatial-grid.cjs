@@ -3,7 +3,7 @@ const {shape}=require('./calculator.cjs');
 const ceil=Math.ceil,floor=Math.floor;
 function image(a,bx,by,warp){
  const {s,ask,emit,many,one,pos,nat,requireFact}=a;
- if(!pos(bx,by)||bx*by>1024||/多张|每个?线程(?:计算|处理)?(?:两个|多个|[2-9])|每个?像素.{0,3}多个线程|每行一个warp|y最快|轴交换|偏移|前缀和|缩放|halo|滑动|卷积|转置|旋转|每个?线程块计算/.test(s))return;
+ if(!pos(bx,by)||bx*by>1024||/同时越界|均越界|都越界|多张|每个?线程(?:计算|处理)?(?:两个|多个|[2-9])|每个?像素.{0,3}多个线程|每行一个warp|y最快|轴交换|偏移|前缀和|缩放|halo|滑动|卷积|转置|旋转|每个?线程块计算/.test(s))return;
  const [lw,lh]=many(/(?:局部|块内)x(?:小于|<)(\d+)(?:且|和|,|&&)(?:局部)?y(?:小于|<)(\d+)/);
  const w=one(/(?<!warp|线程束|块)(?:图像|图片)?宽(?:度)?(?:为|是|=)?(\d+)(?:个?像素)?(?=[,。;高])/,/(?:图像|图片)(\d+)列/);
  const h=one(/(?:图像|图片)?高(?:度)?(?:为|是|=)?(\d+)/,/(?:图像|图片)\d+列,?(\d+)行/);

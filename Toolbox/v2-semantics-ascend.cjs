@@ -3,6 +3,9 @@ const pairs={aclInit:'aclFinalize',aclrtCreateStream:'aclrtDestroyStream',aclrtC
 module.exports=({q,options,rule,name,call,facts})=>{
   let m;
   const arch='昇腾计算与存储',vec='Ascend C 矢量运算',pipe='Ascend C 流水与缓冲',host='昇腾主机接口',life='资源生命周期';
+  if(/CANN|昇腾|Ascend/i.test(q)&&/计算图|图优化|图编译|图级/.test(q)&&
+     /编译|优化|调度|执行/.test(q)&&/组件|引擎|模块|负责/.test(q)&&!/接口名|API|命令行|函数名/.test(q))
+    return name('图引擎','GE 负责计算图的编译、优化和执行组织。',['GE','GraphEngine','GraphEngine(GE)','图引擎(GE)','GE(GraphEngine)']);
   const known=q.match(/(?:aclrtMallocHost|aclrtMalloc|aclrtCreateStream|aclrtCreateContext|aclrtCreateEvent|cudaMallocHost|cudaHostAlloc|cudaMalloc|cudaStreamCreate|cudaEventCreate)(?!\w)/);
   if(known&&/释放|销毁|回收/.test(q))return name(life,known[0]+' 取得的资源用 '+pairs[known[0]]+' 配对释放。',pairs[known[0]]);
   if(/配对|对应/.test(q)&&/释放|销毁/.test(q)&&/AscendCL|CANN|CUDA/.test(q))

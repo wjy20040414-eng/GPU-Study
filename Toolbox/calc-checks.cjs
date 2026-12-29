@@ -130,7 +130,7 @@ function memoryChecks({s,q,num,emit,select}){
   return emit(hits,'合并访存','枚举 '+n+' 个通道的字节地址，以 '+unit+' B 为一段去重，共触及 '+hits+' 段。');
  }
  const arr=s.match(/(float|double|half|int)([a-z_]\w*)((?:\[\d+\]){2,6})/i);
- if(arr&&/行主序|按行连续/.test(s)&&/字节偏移/.test(q)&&!/填充|pitch|间距|列主序|对齐|转置|步幅|从1/.test(s)){
+ if(arr&&/行主序|按行连续/.test(s)&&/字节偏移/.test(q)&&!/(?<!无|不|不含|没有)填充|pitch|间距|列主序|对齐|转置|步幅|从1/.test(s)){
   const dims=v=>v.match(/\d+/g).map(Number);
   const refs=[...s.matchAll(/([a-z_]\w*)((?:\[\d+\]){2,6})/ig)];
   if(refs.length!==2||refs[1][1]!==arr[2])return;
@@ -307,6 +307,7 @@ function solve(t){
   if(answer&&conflict)return null;
   if(answer)hits.push(answer);
  }
+ if(!hits.length)return require('./parallel-parse.cjs').solve(t,module.exports);
  return hits.length===1?hits[0]:null;
 }
 module.exports={solve,mixed,iterations,branch,degree,sectors,offset,convOut,dot};

@@ -190,6 +190,12 @@ function plan(q,old){
  p.disagreement=used.filter(k=>p.conflicts.has(k));
  if(p.disagreement.length){p.conflict=true;return stop('inconsistent')}
  if(p.blocked)return stop(p.blocked);
+ // A scalar launch projection assumes one element per worker and a union of invalid axes.
+ if(p.scope==='tail'||p.domain==='grid'){
+   const stem=p.paper.stem.replace(/\s/g,'');
+   if(/(?:每(?:个)?线程|线程[a-z])(?:负责|计算|处理|装入)(?:从[^。]{0,18}开始的)?连续(?:[2-9]|\d{2,})|部分有效|同时越界|均越界|都越界/.test(stem))
+     return Object.assign(p,{reason:'open',answer:null,eligible:{},intent:''});
+ }
  if(!Object.keys(p.eligible).length)return stop('missing');
  if(!p.intent){p.answer=null;p.reason='uncertain';p.needsModel=true;return p}
  if(!p.eligible[p.intent])return stop('missing');
