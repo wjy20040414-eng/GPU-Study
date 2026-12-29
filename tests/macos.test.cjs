@@ -73,3 +73,13 @@ test('the Mac package uses the same released weights as the Windows base',()=>{
  for(const m of cfg.models)a.equal(m.sha,expected['Model/'+m.name]);
  a.equal(cfg.parts.length,35);
 });
+
+test('Mac CPU does not run a full warmup before serving and diagnostics are opt-in',()=>{
+ const cli=['-m','Model/test.gguf','--log-disable'];
+ const {flags}=runtime();
+ const normal=flags(cli,path.resolve('data'),'CPU',false);
+ a.ok(normal.includes('--no-warmup'));
+ a.ok(normal.includes('--log-disable'));
+ a.ok(!flags(cli,path.resolve('data'),'CPU',true).includes('--log-disable'));
+ a.deepEqual(cli,['-m','Model/test.gguf','--log-disable']);
+});

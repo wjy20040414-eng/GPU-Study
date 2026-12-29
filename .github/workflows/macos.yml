@@ -6,12 +6,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: package-macos-${{ github.ref }}
+  group: package-macos-checked-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   package:
     name: Build universal Finder app
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          - os: macos-15
             arch: arm64
           - os: macos-15-intel
             arch: x64
@@ -70,4 +70,10 @@ jobs:
           "$node" --test "tests/*.test.cjs" "tests/*.test.mjs" > "$RUNNER_TEMP/check.log" || { tail -100 "$RUNNER_TEMP/check.log"; exit 1; }
           tail -8 "$RUNNER_TEMP/check.log"
           export GPU_STUDY_MODEL_DIR="$RUNNER_TEMP/模型 folder/Model"
-          "$node" macos/smoke.cjs "$app"
+          export GPU_STUDY_DIAGNOSTICS=1
+          "$node" macos/smoke.cjs "$app" || {
+            if test -s "$RUNNER_TEMP/gpu-study.sample"; then
+              head -120 "$RUNNER_TEMP/gpu-study.sample"
+            fi
+            exit 1
+          }

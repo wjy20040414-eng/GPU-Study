@@ -11,6 +11,7 @@ const settings = require('../Toolbox/settings.cjs');
 const root = path.resolve(__dirname, '..');
 const mac=process.platform==='darwin'?require('../macos/runtime.cjs'):null;
 const local=mac?.locations(root);
+const trace=mac && process.argv.includes('--headless') && process.env.GPU_STUDY_DIAGNOSTICS==='1';
 const macLaunch=mac && process.argv.includes('--mac-launch');
 const preparing=new AbortController();
 function showPage(){
@@ -38,7 +39,7 @@ const base = [
 ];
 async function get(url,ms=1800) {
   const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(ms)});
-  if(!r.ok){await r.body.cancel();throw Error('not ready')}
+  if(!r.ok){await r.body.cancel();throw Error(new URL(url).pathname+' HTTP '+r.status)}
   return r.json();
 }
 function occupied(p) {
@@ -61,19 +62,28 @@ async function load(device,vision,adapter){
   let flags=[...base];
   if(adapter!=='base')flags.push('--lora','Model/'+adapter);
   if(vision)flags.push('--mmproj','Model/mmproj-F16.gguf','--no-mmproj-offload','--image-max-tokens','1536');
-  if(mac)flags=mac.flags(flags,local.model,device);
+  if(mac)flags=mac.flags(flags,local.model,device,trace);
   else flags.push(...(gpu?['--device','Vulkan0','-ngl','28']:['--device','none','-ngl','0','--no-op-offload','--no-kv-offload','--no-repack']));
   const label=mac&&gpu?'Metal':device;
   state.detail='正在加载 '+label+' 模型'+(vision?'和视觉组件':'和文字识别');
-  const child=spawn(local?.server||path.join(root,'Runtime','llama-server.exe'),flags,{cwd:root,windowsHide:true,stdio:'ignore'});
+  const child=spawn(local?.server||path.join(root,'Runtime','llama-server.exe'),flags,{cwd:root,windowsHide:true,stdio:trace?['ignore','inherit','inherit']:'ignore'});
+  if(trace)console.error('Loading',label,'vision',vision,'PID',child.pid);
   model=child;
   let exited=false;
-  child.on('error',()=>{exited=true});
-  child.once('exit',()=>{
+  child.on('error',e=>{exited=true;if(trace)console.error('Worker spawn:',e.code)});
+  child.once('exit',(code,signal)=>{
+    if(trace)console.error('Worker exit',code,signal);
     exited=true;
     if(child===model&&!quitting&&state.status==='ready')Object.assign(state,{status:'error',detail:errorText});
   });
-  const until=Date.now()+(gpu?105000:135000);
+  let lastError='';
+  const startTime=Date.now(),until=startTime+(gpu?105000:135000);
+  const sample=trace?setTimeout(()=>{
+    if(!exited&&child.pid){
+      const proc=spawn('/usr/bin/sample',[String(child.pid),'1','10','-file',path.join(process.env.RUNNER_TEMP||'/tmp','gpu-study.sample')],{stdio:'ignore'});
+      proc.on('error',()=>{});
+    }
+  },30000):null;
   while(!quitting&&!exited&&Date.now()<until) {
     await wait(280);
     if(exited||quitting)break;
@@ -81,14 +91,19 @@ async function load(device,vision,adapter){
       if((await get(settings.upstream+'/health')).status!=='ok')continue;
       const props=await get(settings.upstream+'/props');
       const ads=await get(settings.upstream+'/lora-adapters');
+      if(trace)console.error('Worker ready in',Date.now()-startTime,'ms, context',props.default_generation_settings?.n_ctx,'adapters',ads.length);
       if(props.default_generation_settings.n_ctx!==settings.context)break;
       if(adapter==='base'?ads.length!==0:ads.length!==1||path.basename(ads[0].path)!==adapter||Number(ads[0].scale)!==1)break;
       if(exited)break;
       state.vision=vision&&props.modalities?.vision!==false;
       state.device=label;
+      clearTimeout(sample);
       return true;
-    }catch{}
+    }catch(e){
+      if(trace&&e.message!==lastError){lastError=e.message;console.error('Worker poll',lastError,e.cause?.code||'')}
+    }
   }
+  clearTimeout(sample);
   if(!exited){child.kill();await Promise.race([new Promise(r=>child.once('exit',r)),wait(2000)])}
   return false;
 }

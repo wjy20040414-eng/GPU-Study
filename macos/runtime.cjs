@@ -24,10 +24,10 @@ async function devices(server) {
   } catch { return ['CPU']; }
 }
 
-function flags(input, dir, device) {
-  const args = input.map(v=>v.startsWith('Model/') ? path.join(dir,v.slice(6)) : v);
+function flags(input, dir, device, diagnostics=false) {
+  const args = input.filter(v=>!diagnostics || v!=='--log-disable').map(v=>v.startsWith('Model/') ? path.join(dir,v.slice(6)) : v);
   if (device==='CPU') {
-    return args.concat('--device','none','-ngl','0','--no-op-offload','--no-kv-offload','--no-repack');
+    return args.concat('--no-warmup','--device','none','-ngl','0','--no-op-offload','--no-kv-offload','--no-repack');
   }
   return args.map(v=>v==='--no-mmproj-offload'?'--mmproj-offload':v)
     .concat('--device',device,'-ngl','99');

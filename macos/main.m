@@ -28,9 +28,10 @@
     env[@"HF_HUB_OFFLINE"] = @"1";
     self.service.environment = env;
     if (!headless) {
+        __weak StudyApp *weakSelf = self;
         self.service.terminationHandler = ^(NSTask *task) {
             dispatch_async(dispatch_get_main_queue(), ^{
-                self.stopping = YES;
+                weakSelf.stopping = YES;
                 if (task.terminationStatus != 0) {
                     NSAlert *alert = [[NSAlert alloc] init];
                     alert.messageText = @"GPU Study 服务未能正常运行";
