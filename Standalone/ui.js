@@ -1,5 +1,10 @@
 'use strict';
 const el=id=>document.getElementById(id);
+const mac=/Mac/i.test(navigator.userAgentData?.platform||navigator.platform);
+if(mac){
+  document.querySelector('#drop kbd').textContent='⌘';
+  document.querySelector('footer span:last-child').textContent='⌘ + Enter 提交　 /　 Option + N 下一题';
+}
 const text=el('text'),blind=el('blind'),submit=el('submit'),view=el('result');
 const tab=crypto.randomUUID(), suffix='?tab='+tab;
 let image='', active=null, first='', latest='', ready=false, closed=false, reading=false;
@@ -82,7 +87,7 @@ async function poll(){
   if(!res.ok||info.id!=='GPU-Study-standalone-v201')throw Error();
   if(closed)return;
   showStatus(info.status,info.status==='ready'?'已就绪　·　'+info.device+'　·　'+info.detail:info.detail);
- }catch{if(!closed)showStatus('error','本机服务已断开。请重新双击「独立启动.exe」。')}
+ }catch{if(!closed)showStatus('error',mac?'本机服务已断开。请重新打开 GPU Study。':'本机服务已断开。请重新双击「独立启动.exe」。')}
  if(!closed)pollHandle=setTimeout(poll,ready?12000:1300);
 }
 const headers={'Content-Type':'application/json','X-GPU-Study':'1'};
@@ -128,6 +133,13 @@ el('closeZoom').onclick=()=>el('zoom').close();
 el('zoom').onclick=e=>{if(e.target===el('zoom'))el('zoom').close()};
 document.addEventListener('paste',e=>{
  const files=Array.from(e.clipboardData?.files||[]);
+ if(!files.length){
+  for(const item of e.clipboardData?.items||[]){
+   if(item.kind==='file'&&item.type.startsWith('image/')){
+    const file=item.getAsFile();if(file)files.push(file);
+   }
+  }
+ }
  if(files.length){e.preventDefault();readPicture(files)}
 });
 document.ondragover=e=>{e.preventDefault();if(!active)document.body.classList.add('drag')};
@@ -139,14 +151,14 @@ el('review').onclick=()=>ask(true);
 el('cancel').onclick=()=>active?.abort();
 document.onkeydown=e=>{
  if(el('zoom').open||e.isComposing)return;
- if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();ask()}
+ if((e.ctrlKey||(mac&&e.metaKey))&&e.key==='Enter'){e.preventDefault();ask()}
  if(e.altKey&&e.code==='KeyN'){e.preventDefault();next()}
 };
 el('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(latest);
   el('copy').lastElementChild.textContent='已复制';
   setTimeout(()=>el('copy').lastElementChild.textContent='复制',1500);
- }catch{message('浏览器未允许剪贴板访问，请选中答案并按 Ctrl+C。')}
+ }catch{message('浏览器未允许剪贴板访问，请选中答案并按 '+(mac?'⌘+C':'Ctrl+C')+'。')}
 };
 el('quit').onclick=async()=>{
  if(closed||(active&&!confirm('正在答题，确定停止并退出吗？')))return;

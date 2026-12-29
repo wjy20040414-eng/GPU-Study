@@ -1,5 +1,5 @@
 'use strict';
-// Local, single-question UI. The C# parent owns this process and both llama workers.
+// Local single-question UI shared by the Windows launcher and the macOS app.
 const http = require('node:http');
 const net = require('node:net');
 const fs = require('node:fs');
@@ -9,6 +9,16 @@ const {setTimeout: wait} = require('node:timers/promises');
 const {withDeadline} = require('../Toolbox/deadline.cjs');
 const settings = require('../Toolbox/settings.cjs');
 const root = path.resolve(__dirname, '..');
+const mac=process.platform==='darwin'?require('../macos/runtime.cjs'):null;
+const local=mac?.locations(root);
+const macLaunch=mac && process.argv.includes('--mac-launch');
+const preparing=new AbortController();
+function showPage(){
+  if(!macLaunch||process.argv.includes('--headless'))return;
+  const browser=spawn('/usr/bin/open',[origin+'/'],{stdio:'ignore'});
+  browser.on('error',()=>{});
+  browser.unref();
+}
 const host = '127.0.0.1', port = 18794, origin = 'http://' + host + ':' + port;
 const id = 'GPU-Study-standalone-v201';
 const state = {id, status:'loading', detail:'正在检查本机文件', vision:false, device:''};
@@ -40,20 +50,22 @@ function occupied(p) {
 }
 function stop(){
   if(quitting)return;
-  quitting=true;state.status='closed';
+  quitting=true;state.status='closed';preparing.abort();
   try{embedding?.stop()}catch{}
   try{model?.kill()}catch{}
   server.close();
   setTimeout(()=>process.exit(0),200);
 }
 async function load(device,vision,adapter){
-  const gpu=device==='GPU';
-  const flags=[...base];
+  const gpu=device!=='CPU';
+  let flags=[...base];
   if(adapter!=='base')flags.push('--lora','Model/'+adapter);
   if(vision)flags.push('--mmproj','Model/mmproj-F16.gguf','--no-mmproj-offload','--image-max-tokens','1536');
-  flags.push(...(gpu?['--device','Vulkan0','-ngl','28']:['--device','none','-ngl','0','--no-op-offload','--no-kv-offload','--no-repack']));
-  state.detail='正在加载 '+device+' 模型'+(vision?'和视觉组件':'和文字识别');
-  const child=spawn(path.join(root,'Runtime','llama-server.exe'),flags,{cwd:root,windowsHide:true,stdio:'ignore'});
+  if(mac)flags=mac.flags(flags,local.model,device);
+  else flags.push(...(gpu?['--device','Vulkan0','-ngl','28']:['--device','none','-ngl','0','--no-op-offload','--no-kv-offload','--no-repack']));
+  const label=mac&&gpu?'Metal':device;
+  state.detail='正在加载 '+label+' 模型'+(vision?'和视觉组件':'和文字识别');
+  const child=spawn(local?.server||path.join(root,'Runtime','llama-server.exe'),flags,{cwd:root,windowsHide:true,stdio:'ignore'});
   model=child;
   let exited=false;
   child.on('error',()=>{exited=true});
@@ -73,7 +85,7 @@ async function load(device,vision,adapter){
       if(adapter==='base'?ads.length!==0:ads.length!==1||path.basename(ads[0].path)!==adapter||Number(ads[0].scale)!==1)break;
       if(exited)break;
       state.vision=vision&&props.modalities?.vision!==false;
-      state.device=device;
+      state.device=label;
       return true;
     }catch{}
   }
@@ -84,18 +96,32 @@ async function start(){
   for(const p of [18791,18792,18793]){
     if(await occupied(p))throw Error('端口 '+p+' 已占用。请完全退出原来的 GPU 助手或 DSH NEXT，等约 40 秒，再重新启动独立版。');
   }
+  const modelDir=local?.model||path.join(root,'Model');
+  if(mac){
+    if(!fs.existsSync(local.server))throw Error('缺少本机推理组件，请重新解压 Mac 版。');
+    try{
+      await require('../macos/models.cjs').install({
+        dir:modelDir,signal:preparing.signal,report:detail=>{state.detail=detail}
+      });
+    }catch(e){
+      if(preparing.signal.aborted)return;
+      if(/[\u4e00-\u9fff]/.test(e.message))throw e;
+      throw Error('模型目录不可用，请检查磁盘空间与写入权限，再重新打开助手。');
+    }
+  }
   const a=path.join(root,'Model','active-lora.txt');
   const adapter=fs.existsSync(a)?fs.readFileSync(a,'utf8').trim():'base';
   if(!['base','course-epoch2-f16.gguf','course-r2-e1-f16.gguf','course-r2-e2-f16.gguf'].includes(adapter)||
-    (adapter!=='base'&&!fs.existsSync(path.join(root,'Model',adapter))))throw Error('课程权重缺失，请重新完整解压。');
-  const hasProjector=fs.existsSync(path.join(root,'Model','mmproj-F16.gguf'));
+    (adapter!=='base'&&!fs.existsSync(path.join(modelDir,adapter))))throw Error('课程权重缺失，请重新完整解压。');
+  const hasProjector=fs.existsSync(path.join(modelDir,'mmproj-F16.gguf'));
   let ok=false;
-  for(const device of ['GPU','CPU']){
-    for(const vision of hasProjector?[true,false]:[false]){
-      if(quitting)return;
-      if(await load(device,vision,adapter)){ok=true;break}
-    }
-    if(ok)break;
+  const devices=mac?await mac.devices(local.server):['GPU','CPU'];
+  const modes=hasProjector?[true,false]:[false];
+  // If Metal cannot load vision, try CPU vision before falling back to OCR alone.
+  const attempts=mac?modes.flatMap(v=>devices.map(d=>[d,v])):devices.flatMap(d=>modes.map(v=>[d,v]));
+  for(const [device,vision] of attempts){
+    if(quitting)return;
+    if(await load(device,vision,adapter)){ok=true;break}
   }
   if(!ok)throw Error('模型加载失败。请检查模型文件、显卡驱动和可用内存。');
   if(quitting)return;
@@ -170,14 +196,17 @@ async function handle(req,res){
 }
 const server=http.createServer((req,res)=>handle(req,res).catch(()=>send(res,500,{error:errorText})));
 server.once('error',async()=>{
-  try{if((await get(origin+'/status')).id===id)process.stdout.write('exists\n')}catch{}
+  try{if((await get(origin+'/status')).id===id){
+    process.stdout.write('exists\n');showPage();
+    if(macLaunch)return;
+  }}catch{}
   process.exitCode=1;
 });
 process.on('exit',()=>{try{embedding?.stop();model?.kill()}catch{}});
 process.once('SIGINT',stop);process.once('SIGTERM',stop);
-process.stdin.once('data',()=>{
+function listen(){
   server.listen(port,host,()=>{
-    process.stdout.write('ready\n');
+    process.stdout.write('ready\n');showPage();
     start().catch(e=>Object.assign(state,{status:'error',detail:/[\u4e00-\u9fff]/.test(e.message)?e.message:errorText}));
     setInterval(()=>{
       const now=Date.now();
@@ -187,4 +216,9 @@ process.stdin.once('data',()=>{
       else if(now-emptySince>(opened?40000:135000))stop();
     },2000).unref();
   });
-});
+}
+if(macLaunch){
+  process.stdin.once('end',stop);process.stdin.resume();
+  process.once('SIGHUP',stop);
+  listen();
+}else process.stdin.once('data',listen);

@@ -6,33 +6,68 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: macos-${{ github.ref }}
+  group: package-macos-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  regression:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-15-intel]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+  package:
+    name: Build universal Finder app
+    runs-on: macos-latest
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - name: Check the native runtime and run the offline test suite
+      - name: Verify pinned runtimes, build and sign the universal app
+        run: |
+          sw_vers
+          python3 macos/build.py --cache "$RUNNER_TEMP/runtime" --output dist
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: GPU-Study-macOS-Universal
+          path: dist/GPU-Study-*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  verify:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    name: Verify ${{ matrix.arch }} package
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: GPU-Study-macOS-Universal
+          path: dist
+      - name: Check the exact ZIP, application signature, shortcuts and inference
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
           sw_vers
-          arch=$(uname -m)
-          case "$arch" in
-            arm64) sum=8294b7aa9b03997481c06babf1e8b270c859358f27da57a11509afe537ac381d ;;
-            x86_64) arch=x64; sum=d1b5e999db158c62fe8f7267a4476b035d8bd93b1a605bac24a3f0dd166e3316 ;;
-            *) exit 1 ;;
-          esac
-          runtime="node-v24.19.0-darwin-$arch"
-          curl -fsSL --retry 3 "https://nodejs.org/dist/v24.19.0/$runtime.tar.gz" -o "$RUNNER_TEMP/runtime.tar.gz"
-          echo "$sum  $RUNNER_TEMP/runtime.tar.gz" | shasum -a 256 -c -
-          tar -xzf "$RUNNER_TEMP/runtime.tar.gz" -C "$RUNNER_TEMP" "$runtime/bin/node"
-          "$RUNNER_TEMP/$runtime/bin/node" --test "tests/*.test.cjs" "tests/*.test.mjs" > "$RUNNER_TEMP/check.log" || { tail -100 "$RUNNER_TEMP/check.log"; exit 1; }
+          cd dist
+          shasum -a 256 -c *.zip.sha256
+          ditto -x -k GPU-Study-*.zip "$RUNNER_TEMP/测试 folder"
+          cd ..
+          app="$RUNNER_TEMP/测试 folder/GPU-Study/GPU Study.app"
+          codesign --verify --deep --strict --verbose=1 "$app"
+          lipo "$app/Contents/MacOS/GPU Study" -verify_arch arm64 x86_64
+          rt="$app/Contents/Resources/App/Runtime/$EXPECTED_ARCH"
+          node="$rt/node"
+          test "$("$node" -p process.arch)" = "$EXPECTED_ARCH"
+          "$rt/llama-server" --version
+          "$node" --test "tests/*.test.cjs" "tests/*.test.mjs" > "$RUNNER_TEMP/check.log" || { tail -100 "$RUNNER_TEMP/check.log"; exit 1; }
           tail -8 "$RUNNER_TEMP/check.log"
+          export GPU_STUDY_MODEL_DIR="$RUNNER_TEMP/模型 folder/Model"
+          "$node" macos/smoke.cjs "$app"

@@ -16,10 +16,11 @@ function stop() {
   if (worker?.exitCode === null) worker.kill();
 }
 async function start() {
+  const local = process.platform==='darwin' ? require('../macos/runtime.cjs').locations(root) : null;
   const token = randomBytes(24).toString('hex');
   const args = [
     '-m',
-    path.join(root, 'Model', 'bge-small-zh-v1.5-q8_0.gguf'),
+    path.join(local?.model || path.join(root,'Model'), 'bge-small-zh-v1.5-q8_0.gguf'),
     '--offline',
     '--host',
     host,
@@ -55,7 +56,7 @@ async function start() {
     '0',
     '--log-disable',
   ];
-  const w = spawn(path.join(root, 'Runtime', 'llama-server.exe'), args, {
+  const w = spawn(local?.server || path.join(root, 'Runtime', 'llama-server.exe'), args, {
     cwd: root,
     windowsHide: true,
     stdio: 'ignore',

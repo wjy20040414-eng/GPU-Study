@@ -1,0 +1,205 @@
+{
+  "models": [
+    {
+      "name": "Qwen3.5-4B-Q4_K_M.gguf",
+      "offset": 517254,
+      "size": 2740937888,
+      "sha": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+    },
+    {
+      "name": "bge-small-zh-v1.5-q8_0.gguf",
+      "offset": 2741455301,
+      "size": 26472640,
+      "sha": "5a88d266870fbd27c6f329df60de80e2d4cf3bbd5e6f080bd5c1b2e5abb12039"
+    },
+    {
+      "name": "course-epoch2-f16.gguf",
+      "offset": 2767928009,
+      "size": 21251776,
+      "sha": "f3a583e791c72ae04175edaa1943edaf0bc04572ff4c94b6fea1a57073754e31"
+    },
+    {
+      "name": "mmproj-F16.gguf",
+      "offset": 2831683532,
+      "size": 672423616,
+      "sha": "cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864"
+    }
+  ],
+  "parts": [
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.001",
+      "sha": "744757672ef94a042b8c7030ec25792347a47f2988c9d45c8d824f5f5688bd0a",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.002",
+      "sha": "b975871e84950376577dcabfe136427f6f373366a459c1043b6e2fc9e58c9118",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.003",
+      "sha": "1d9131007ef097cc01dcf2aa5c8ada027a65753fa700f204caeb89b1cc643c83",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.004",
+      "sha": "44f080bb127fc0e2c7365b4fac633803d13f3e507c7459f6ad18ddd600bae1b6",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.005",
+      "sha": "89166a51d8cd83eaecc065184b7049bdb4b8445c529de9c8b0da4796616b09f0",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.006",
+      "sha": "80a73e89d8a0e7f27fe18e11604c5299285a292a799a0524da93f717bbdcad24",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.007",
+      "sha": "2920500a70553a0d7d83b1078ef5649e41314e195a6ddce79b88f115b79683d6",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.008",
+      "sha": "4590d962a4ff3ed4ca4e01259169d152270ab47a224ed83f106e9b2a1c46522b",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.009",
+      "sha": "ab28cdd734c14304704da3076a811780b78d0be12ceb79b73d68aa9a2d02c629",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.010",
+      "sha": "04f44348272a4820e9802b171a094cbc82fd363b7b10a8b459a057ee4c85416d",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.011",
+      "sha": "f5510820eb278c2e99e582b9bea4c833992a83170e299cceb9632dcfa61b1d42",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.012",
+      "sha": "bfecf91b646fadb17ce5b95a906ee419548948779ffbb3c39961fb2988b02b2f",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.013",
+      "sha": "38ab099de0a516d4fdc1d459d17e1a3be9348ef3ed5433a204466bc41b7cca32",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.014",
+      "sha": "18628369ae03626ca77b52a1d52096f68a3bc8972c6ef93b6f2ea89f1332cd1f",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.015",
+      "sha": "001f3532c698e71383ab1aa01c53328ac07c8a4b3ce7595726690525146ff52d",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.016",
+      "sha": "a5c96258d7633b936b09e93b08ac97d129cee9c2eac5c31b141447fefba1945c",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.017",
+      "sha": "678a775c4219649953b9719f0b72e7d1ed86d1994bcdde0022c6084dd2131c69",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.018",
+      "sha": "e5b3799bb3466a23dc171055ae32d44f42602e9af0a4466b0e15b27fdc4221ba",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.019",
+      "sha": "1092b79e3703d66f47dfd33e6ebeccefe92344f7e480dc02034b7bcb23b9e31b",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.020",
+      "sha": "de8695214204f14f185a105a69eecf53ce4dc0252dcab6544e6a30b103f74357",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.021",
+      "sha": "33d348113831c1fbe7cf0a1c814948b1052f6cabf97274783b6101b98f153dc4",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.022",
+      "sha": "c627bba27ec8b47db796c4fe9a006d55dad4a7671252076aa01e12d0183837c9",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.023",
+      "sha": "621e715e1b5edfa36f683b85846664d9696e43f1240cb2611cf89ef39ef40890",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.024",
+      "sha": "60259bcb1ff85a44e5ccd7862663260f5a84f83544b084495746026780b7f99a",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.025",
+      "sha": "c1b54f3dea3d06f9c4805966ec22caf8336f4d9713c08db4d9601e354acd529e",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.026",
+      "sha": "446133e32a8f946dd465e543db3b487bbfc39c0b98a67b32188384d1b4e230c2",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.027",
+      "sha": "57feb44350ff89545107f66239f5a12445dd759db16734dd9f44771f57ce11a5",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.028",
+      "sha": "f47f91d87b3053b0b3606c4fb3053dd4ab001645c3889078c0d86201705b5a5d",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.029",
+      "sha": "c133158c6b15d5a279de9a658b0ccea785a20e47e418977b4390cf7004ffd3be",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.030",
+      "sha": "d8e38b47f7505136d61313d52ee9148fc77d2396f2d8bdb57dc3cd8416c857bb",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.031",
+      "sha": "ac9f4d5ef06ca2b4c295c1ab490e6c31ac4ff5094fe5e8ecfef93fa84ec18599",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.032",
+      "sha": "b5c2718869b8fafc636b7bcd3bcabe424171b340b1f9aa6dbe6d09c6c5c87e39",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.033",
+      "sha": "2eb82713606467149eddb461c2a0eab190b153f30ae7ac6722f6f850a4545033",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.034",
+      "sha": "1562ae1bf56d1f723af37d0ea3592d6b43fda1d7d5e633601c7f38bc49247ec8",
+      "size": 100663296
+    },
+    {
+      "name": "GPU-Study-v2.0.1-Windows.zip.035",
+      "sha": "daed59c1c25612e14384b100c9291ab5757c0ad02bb7aba4262672049ba32dc8",
+      "size": 100663296
+    }
+  ]
+}
