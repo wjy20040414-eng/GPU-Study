@@ -1,0 +1,97 @@
+name: Attach the tested Mac build to v2.0.4
+on:
+  push:
+    branches: [release-macos-v2.0.4]
+permissions:
+  actions: read
+  contents: write
+concurrency: attach-tested-mac-204
+jobs:
+  publish:
+    if: github.repository == 'wjy20040414-eng/GPU-Study'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify release, tests and digests before adding the two Mac files
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import hashlib,json,pathlib,subprocess,zipfile
+          repo='wjy20040414-eng/GPU-Study'
+          run=52542984964
+          build='d7e25825b27b0aff199cedc46b3c8a58b37bfa9e'
+          original='58a61589eb9e6a669ea39b32d6f40271acaa7bc6'
+          sha='380db8e009fd0e6a226946d955fe06c002c94bb8560887def04af38c75a79faa'
+          name='GPU-Study-v2.0.4-macOS-Universal.zip'
+          win='GPU-Study-v2.0.4-Patch-Windows.zip'
+          windows={win:(965391374,'3ccf7faf03f6a987b24d0051ad70c57dce3688f80c1ae64e9af7127ec85a13fd'),
+                   win+'.sha256':(965391597,'614cf272b0d4f91f6aeab1fb3a7136b4d0b9d0b3d48961b094c8e68e028121bb')}
+          mac={name:sha,name+'.sha256':'23bfe3b150766efb2320cd40ea5549ca3f86936a56b65af8aaf6b7427230fdb8'}
+          def require(ok,reason):
+              if not ok:raise RuntimeError(reason)
+          def cmd(path):
+              return ['gh','api','repos/'+repo+'/'+path]
+          def api(path):
+              return json.loads(subprocess.check_output(cmd(path)))
+          def release():
+              r=api('releases/502464175')
+              require(r['tag_name']=='v2.0.4' and not r['draft'] and not r['prerelease'] and r['target_commitish']==original,'release identity')
+              assets={x['name']:x for x in r['assets']}
+              for f,(i,h) in windows.items():
+                  require(assets[f]['id']==i and assets[f]['digest']=='sha256:'+h and assets[f]['state']=='uploaded','Windows assets changed')
+              return r,assets
+          require(api('git/ref/tags/v2.0.4')['object']['sha']==original,'tag changed')
+          require(api('git/ref/heads/main')['object']['sha']=='511c39413405e785be362b8f85e3d0f32d9a59af','main changed')
+          require(api('releases/latest')['id']==502464175,'latest changed')
+          p='actions/runs/'+str(run)
+          ci=api(p)
+          require(ci['head_sha']==build and ci['path']=='.github/workflows/macos.yml' and ci['conclusion']=='success' and ci['head_repository']['full_name']==repo,'build mismatch')
+          jobs=api(p+'/jobs')['jobs']
+          require(len(jobs)==3 and {j['name'] for j in jobs if j['conclusion']=='success'}=={'Build universal Finder app','Verify x64 package','Verify arm64 package'},'incomplete tests')
+          art=api(p+'/artifacts')['artifacts']
+          outer='675ff3e631a32dd4308341f1949daef0568ac9addf4393bc07b272e2db5455ab'
+          require(len(art)==1 and art[0]['id']==18153848192 and art[0]['digest']=='sha256:'+outer and not art[0]['expired'],'wrong artifact')
+          initial,_=release()
+          print('Validated both macOS jobs, original tag and Windows package',flush=True)
+          def hash_file(path):
+              with open(path,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          with open('checked.zip','wb') as f:
+              subprocess.run(cmd('actions/artifacts/18153848192/zip'),stdout=f,check=True)
+          require(hash_file('checked.zip')==outer,'damaged artifact')
+          with zipfile.ZipFile('checked.zip') as z:
+              require(sorted(z.namelist())==sorted(mac),'extra artifact files')
+              for f,h in mac.items():
+                  z.extract(f)
+                  require(hash_file(f)==h,'digest mismatch '+f)
+          for f,h in mac.items():
+              _,files=release()
+              if f not in files:
+                  subprocess.run(['gh','release','upload','v2.0.4',f,'--repo',repo],check=True)
+                  _,files=release()
+              require(files[f]['state']=='uploaded' and files[f]['digest']=='sha256:'+h,'published digest mismatch')
+              print('Verified',f,h,flush=True)
+          notes='''## macOS 通用版
+
+          [下载 Mac 版](https://github.com/wjy20040414-eng/GPU-Study/releases/download/v2.0.4/GPU-Study-v2.0.4-macOS-Universal.zip) · [校验文件](https://github.com/wjy20040414-eng/GPU-Study/releases/download/v2.0.4/GPU-Study-v2.0.4-macOS-Universal.zip.sha256) · [安装和离线部署](https://github.com/wjy20040414-eng/GPU-Study/blob/d7e25825b27b0aff199cedc46b3c8a58b37bfa9e/macos/README.md) · [Mac 构建源码](https://github.com/wjy20040414-eng/GPU-Study/tree/d7e25825b27b0aff199cedc46b3c8a58b37bfa9e)
+
+          支持 macOS 14 及以上的 Apple 芯片和 Intel Mac。解压后将 `GPU Study.app` 拖入“应用程序”。双击打开，首次使用会下载约 3.5 GiB 模型分卷。可直接复用 Windows 版的 `Model` 目录，之后离线运行。请预留 8 GB 磁盘空间。
+
+          应用使用本地签名，未经过 Apple Developer ID 签名或公证。请核对文件摘要。若系统提示无法验证开发者，请阅读 [Apple 的安全说明](https://support.apple.com/zh-cn/102445)。
+
+          [GitHub macOS 验证记录](https://github.com/wjy20040414-eng/GPU-Study/actions/runs/52542984964) 使用同一份 ZIP。在 Apple 芯片的 macOS 26.7.3 和 Intel 的 macOS 15.8.3 上各通过 1,027 项测试，并完成模型下载与校验、BGE 检索、文字与截图答题、原生视觉推理和退出检查。两台测试机均使用 CPU。Metal 加速、Finder 交互和 Mac 整卷成绩尚未验证。下方整卷成绩来自 Windows 台式机。
+
+          Mac ZIP 的 SHA-256 为 `380db8e009fd0e6a226946d955fe06c002c94bb8560887def04af38c75a79faa`。'''
+          current,_=release()
+          changes={}
+          body=current['body'].replace('\r','')
+          if notes not in body:
+              require(name not in body and current['body']==initial['body'],'release notes changed')
+              changes['body']=notes+'\n\n## Windows\n\n'+body
+          if current['name']=='GPU-Study v2.0.4 · Windows 累积补丁':
+              changes['name']='GPU-Study v2.0.4 · Windows 累积补丁与 macOS 通用版'
+          if changes:
+              subprocess.run(cmd('releases/502464175')+['--method','PATCH','--input','-','--silent'],input=json.dumps(changes).encode(),check=True)
+          final,files=release()
+          require(notes in final['body'].replace('\r','') and all(files[f]['digest']=='sha256:'+h for f,h in mac.items()),'verification')
+          print(final['html_url'])
