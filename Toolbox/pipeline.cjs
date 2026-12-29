@@ -76,7 +76,7 @@ async function decide(q,opts={}){
  const local=candidates(task);
  // Preserve the legacy formula library only as a peer, including its ambiguity guards.
  const base=superscript.test(q)?{answer:null,trace:{reason:'notation',checks:0,structured:'off',conflict:false}}:await handler.decide(q,{...opts,ready:opts.ready&&!local.votes.length});
- return combine(task,base,local);
+ return require('./calc-mlp.cjs').route(combine(task,base,local),opts);
 }
 function describe(d){
  const notes=[handler.describe(d)];

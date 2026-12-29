@@ -1,0 +1,15 @@
+{
+  "version": "v2.0.2",
+  "type": "windows-incremental",
+  "requires": "v2.0.1",
+  "baseCommit": "87b5e96c2e13c3325719317069820bb5c941fffd",
+  "previousPipeline": "ca826714a618ca6781ff6b1e8b57c7c4934752b3993743d0516eb55e5a8604d0",
+  "sha256": {
+    "Toolbox/calc-mlp.cjs": "ef205c68851eb9e70fbb5d2a72e440088420dc2e7f287b53fc35fa87e437d179",
+    "Toolbox/calc-mlp.json": "20bb598f3cffb7442ee6736a053828bae3fa3a0db2aec16faeffacd87dbb6909",
+    "Toolbox/calc-checks.cjs": "11a513b143def58d4a9c07174e043fe69ea26c20dccecef3b8ebed7f2ec02622",
+    "Toolbox/pipeline.cjs": "475ef26ef4501d7c367d84e0465484841c1dfb9f5bf76c6c72f6aa7b9c6af3fd"
+  },
+  "encoder": "bge-small-zh-v1.5-q8_0.gguf",
+  "encoderSha256": "5a88d266870fbd27c6f329df60de80e2d4cf3bbd5e6f080bd5c1b2e5abb12039"
+}

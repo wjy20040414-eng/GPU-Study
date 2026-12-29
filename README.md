@@ -1,10 +1,18 @@
-# GPU-Study 离线助手 · V2.0.1
+# GPU-Study 离线助手 · V2.0.2
 
 在 Windows 上离线解答 GPU 架构与编程问题。支持粘贴题图、中文和英文输入、课件检索、专业计算与答案复核。独立版内置 Qwen3.5-4B、课程 LoRA、视觉投影、BGE 和 OCR，DSH NEXT 为可选入口。
 
-## 下载可直接运行的 Windows 版
+## v2.0.2 增量更新
 
-**[打开发行页](https://github.com/wjy20040414-eng/GPU-Study/releases/tag/v2.0.1)**。请选择完整发行包，GitHub 自动生成的 Source code 压缩包不含大模型和完整运行库。
+新增离线 BGE + MLP 计算判断与公式检查。保留原模型、运行库和启动方式，新增模块只在原流程尚未得出结论时尝试补充计算。
+
+- **已有 v2.0.1**　[下载 Windows 补丁](https://github.com/wjy20040414-eng/GPU-Study/releases/download/v2.0.2/GPU-Study-v2.0.2-Patch-Windows.zip)，按[安装与回退说明](UPDATE-v2.0.2.md)把补丁中 `GPU-Study` 文件夹内的内容合并到原目录。
+- **首次安装**　先按下节安装 v2.0.1 完整版，再应用 v2.0.2 补丁。下载脚本和原有 36 个分卷仍用于安装基础版。
+- **核对文件**　[补丁 SHA-256](https://github.com/wjy20040414-eng/GPU-Study/releases/download/v2.0.2/GPU-Study-v2.0.2-Patch-Windows.zip.sha256) 和 [更新文件清单](V202-patch.json)。
+
+## 下载 v2.0.1 Windows 基础版
+
+**[打开基础版发行页](https://github.com/wjy20040414-eng/GPU-Study/releases/tag/v2.0.1)**。请选择完整发行包，GitHub 自动生成的 Source code 压缩包不含大模型和完整运行库。
 
 - **自动下载**　将 [Download-GPU-Study.cmd](https://github.com/wjy20040414-eng/GPU-Study/releases/download/v2.0.1/Download-GPU-Study.cmd) 保存到空文件夹后双击。脚本从本仓库下载分卷，核对 SHA-256 并合并为 ZIP。中断时可再次双击。下载、合并和解压共需约 11 GB 空间。
 - **手动下载**　从发行页下载全部 36 个分卷（`.zip.001` 至 `.zip.036`），放在一起，用 7-Zip 打开第一卷解压。单个分卷不能独立运行。
