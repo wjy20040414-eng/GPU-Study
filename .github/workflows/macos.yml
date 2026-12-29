@@ -1,0 +1,38 @@
+name: GPU Study for macOS
+on:
+  push:
+    branches: [macos-v2.0.4]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Check the native runtime and run the offline test suite
+        run: |
+          set -euo pipefail
+          sw_vers
+          arch=$(uname -m)
+          case "$arch" in
+            arm64) sum=8294b7aa9b03997481c06babf1e8b270c859358f27da57a11509afe537ac381d ;;
+            x86_64) arch=x64; sum=d1b5e999db158c62fe8f7267a4476b035d8bd93b1a605bac24a3f0dd166e3316 ;;
+            *) exit 1 ;;
+          esac
+          runtime="node-v24.19.0-darwin-$arch"
+          curl -fsSL --retry 3 "https://nodejs.org/dist/v24.19.0/$runtime.tar.gz" -o "$RUNNER_TEMP/runtime.tar.gz"
+          echo "$sum  $RUNNER_TEMP/runtime.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$RUNNER_TEMP/runtime.tar.gz" -C "$RUNNER_TEMP" "$runtime/bin/node"
+          "$RUNNER_TEMP/$runtime/bin/node" --test "tests/*.test.cjs" "tests/*.test.mjs" > "$RUNNER_TEMP/check.log" || { tail -100 "$RUNNER_TEMP/check.log"; exit 1; }
+          tail -8 "$RUNNER_TEMP/check.log"
