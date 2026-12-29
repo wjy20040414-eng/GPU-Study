@@ -27,7 +27,7 @@ async function probe(){
   assert(fs.existsSync(exe),'packaged launcher missing');
   const child=spawn(exe,windows?['Standalone/server.cjs']:['--headless'],{env,stdio:['pipe','inherit','inherit'],cwd:windows?app:path.dirname(app)});
   child.stdin.end(windows?'start\n':'');
-  let mine=false;
+  let mine=false,pulse;
   try{
     const until=Date.now()+26*60*1000;
     let status,prior='';
@@ -49,11 +49,14 @@ async function probe(){
       assert.match(result.output,/^B(?:\s|$)/);
       console.log(data.image?'PNG':'Text','B',result.seconds);
     }
+    // Keep the simulated tab alive while the model is processing the image.
+    pulse=setInterval(()=>api('/status?tab=mac-release-check').catch(()=>{}),12000);
     const completion=await api('/v1/chat/completions',{model:'qwen3.5-4b-local',messages:[{role:'user',content:[
       {type:'image_url',image_url:{url:pic}},{type:'text',text:'Read the first number. Reply with one digit.'}]}],temperature:0,max_tokens:8},'http://127.0.0.1:18791');
     assert(completion.usage?.prompt_tokens>30&&completion.usage.completion_tokens>0,'native vision inference');
     console.log('Native visual generation OK',completion.usage.prompt_tokens);
   }finally{
+    clearInterval(pulse);
     if(mine)await api('/quit',{}).catch(()=>{});
     for(let i=0;i<60&&child.exitCode===null&&!child.signalCode;i++)await wait(200);
     if(child.exitCode===null&&!child.signalCode)child.kill();

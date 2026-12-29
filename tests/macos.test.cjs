@@ -94,3 +94,30 @@ test('Mac CPU does not run a full warmup before serving and diagnostics are opt-
  a.ok(!flags(cli,path.resolve('data'),'CPU',true).includes('--log-disable'));
  a.deepEqual(cli,['-m','Model/test.gguf','--log-disable']);
 });
+
+test('CPU screenshot path finishes two independent OCR passes before starting vision',async t=>{
+ const v=require('../Toolbox/vision.cjs'),p=require('../Toolbox/pipeline.cjs');
+ const q='某次启动共有 6 个线程块，每个块包含 48 个线程，每个 warp 大小为 32。共需要组织多少个 warp？\nA. 6\nB. 12\nC. 5\nD. 48';
+ const events=[];
+ t.mock.method(globalThis,'fetch',async()=>{
+  events.push('vision');
+  return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:q}}]})};
+ });
+ const scan=async()=>{events.push('first');await new Promise(done=>setImmediate(done));events.push('done');return {text:q,confidence:95}};
+ const check=async second=>v.read('inline',scan,new AbortController().signal,Date.now()+105000,{serial:true,check:p.imageProof,
+     other:async()=>{events.push('second');return {text:second,confidence:95}}});
+ const agreed=await check(q);
+ a.deepEqual(events,['first','done','second']);
+ a.equal(agreed.photo.checked.choice,'B');
+ events.length=0;
+ const mismatch=await check(q.replace('48','47'));
+ a.deepEqual(events,['first','done','second','vision']);
+ a.equal(mismatch.photo.transcribed,true);
+});
+test('CPU screenshot cancellation does not start another OCR pass or a visual request',async t=>{
+ const v=require('../Toolbox/vision.cjs'),c=new AbortController();
+ const fetch=t.mock.method(globalThis,'fetch',async()=>({ok:false})), other=t.mock.fn();
+ await a.rejects(v.read('inline',async()=>{c.abort(Error('quit'));return {text:'test',confidence:96}},c.signal,
+  Date.now()+105000,{serial:true,other,check:()=>null}),/quit/);
+ a.equal(fetch.mock.calls.length,0);a.equal(other.mock.calls.length,0);
+});

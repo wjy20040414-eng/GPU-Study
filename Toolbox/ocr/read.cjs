@@ -5,7 +5,10 @@ const Vision = require('../vision.cjs');
 const main={queue:Promise.resolve()},alternate={queue:Promise.resolve()};
 async function start(alt) {
   const { createWorker, PSM } = require('tesseract.js');
-  const w = await createWorker(alt?['chi_sim','eng']:['eng','chi_sim'], 1, {
+  // The bundled WASM loader can truncate the last language with the short
+  // Chinese-first specification. The repeated language is deduplicated by Tesseract.
+  const chineseFirst=process.platform==='darwin'?'chi_sim+eng+chi_sim':['chi_sim','eng'];
+  const w = await createWorker(alt?chineseFirst:['eng','chi_sim'], 1, {
     langPath: path.join(__dirname,'data'), cacheMethod: 'none',
     legacyCore: false, legacyLang: false, errorHandler: () => {},
   });
@@ -142,7 +145,8 @@ async function prepare(data,signal,until=Date.now()+105000,check) {
       if(check&&singleTurn(data,content)&&process.env?.GPU_STUDY_IMAGE_PROOF!=='0'){
         const os=require('node:os');
         const parallel=os.freemem()>=1536*1024*1024&&(os.availableParallelism?.()??1)>=4;
-        extra={check,other:parallel?(url,s)=>recognize(url,s,alternate):null};
+        const serial=process.platform==='darwin'&&process.argv.includes('--mac-cpu');
+        extra={check,serial,other:parallel||serial?(url,s)=>recognize(url,s,alternate):null};
       }
       ({text,ocr,photo}=await Vision.read(inline,recognize,signal,until,extra));
     }else{

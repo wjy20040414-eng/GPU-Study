@@ -140,6 +140,7 @@ async function start(){
   }
   if(!ok)throw Error('模型加载失败。请检查模型文件、显卡驱动和可用内存。');
   if(quitting)return;
+  if(mac&&state.device==='CPU')process.argv.push('--mac-cpu');
   process.argv.push(state.vision?'--native-vision':'--vision-fallback');
   state.detail='正在载入课程索引和计算工具';
   embedding=require('../Toolbox/embeddings.cjs');

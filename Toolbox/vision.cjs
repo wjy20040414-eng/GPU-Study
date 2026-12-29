@@ -112,8 +112,10 @@ async function read(url,recognize,signal,until,extra){
     return {text:protect(res.text),confidence:res.confidence,ms:Date.now()-started};
   },linked,13000));
   let finished=false;
-  const visualTask=guarded(()=>transcribe(url,linked,until)).finally(()=>{finished=true});
-  const first=scan(recognize),other=extra?.other?scan(extra.other):Promise.resolve(null);
+  const serial=extra?.serial&&extra.other;
+  const runVisual=()=>guarded(()=>transcribe(url,linked,until)).finally(()=>{finished=true});
+  const visualTask=serial?null:runVisual();
+  const first=scan(recognize),other=!serial&&extra?.other?scan(extra.other):null;
   const ocr=await first;
   signal.throwIfAborted();
   const meta=ocr?{confidence:ocr.confidence,ms:ocr.ms}:null;
@@ -122,11 +124,11 @@ async function read(url,recognize,signal,until,extra){
     if(!extra||!ocr)return null;
     try{return extra.check(text,ocr,second)}catch{return null}
   }
-  // Both CPU passes work while the visual model is reading. Never wait for a
-  // slower extra reader on the critical path. Cancel only our own model request.
+  // On CPU-only Macs, avoid starving OCR and starting a large vision request
+  // when two checked OCR readings already suffice. Keep the parallel GPU path.
   let alt=null;
   if(extra?.other&&ocr){
-    alt=await Promise.race([other,visualTask.then(()=>null)]);
+    alt=serial?await scan(extra.other):await Promise.race([other,visualTask.then(()=>null)]);
     signal.throwIfAborted();
     const early=!finished&&alt&&check(null,alt);
     if(early?.choice||early?.gate==='ocr-review'){
@@ -135,7 +137,7 @@ async function read(url,recognize,signal,until,extra){
         transcribed:false,disputed:false,uncertain:false,noText:false,usedImage:false,textOnly:false,ms:Date.now()-started}};
     }
   }
-  const visual=await visualTask;
+  const visual=await (visualTask||runVisual());
   internal.abort();
   signal.throwIfAborted();
   const text=visual?.text||raw||'请直接阅读原图，核对题干、条件与所有选项。如无法辨认，请明确指出。';
