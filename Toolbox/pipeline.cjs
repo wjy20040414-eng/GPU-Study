@@ -99,4 +99,7 @@ async function respond(decision,t,signal,until,photo,infer){
   return {...backup,validation:{format:'fallback',valid:false,attempts:1},output:backup.output+'\n\n结构化生成不可用，已回退普通作答，请核对。'};
  }
 }
-module.exports={preview,decide,combine,candidates,describe,respond,available:handler.available};
+function imageProof(...args){
+ return require('./image-proof.cjs').check(preview,...args);
+}
+module.exports={imageProof,preview,decide,combine,candidates,describe,respond,available:handler.available};

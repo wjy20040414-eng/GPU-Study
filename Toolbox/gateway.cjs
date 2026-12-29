@@ -14,7 +14,7 @@ const embedding = require('./embeddings.cjs');
 const stats = { active: 0, computed: 0, model: 0, clarify: 0, titles: 0, failed: 0, last: null };
 async function answer(data, signal) {
   const until=Date.now()+deadlineMs;
-  const input = await prepare(data, signal, until);
+  const input = await prepare(data, signal, until, Intent.imageProof);
   const photo=input.photo;
   signal.throwIfAborted();
   if(input.notice) return { output: input.notice };
@@ -29,17 +29,25 @@ async function answer(data, signal) {
   if(photo||input.ocr)t.query=Vision.sections(t.query);
   // Only pay for a second image-only read when a local result could be used.
   // A caption, a shared stem or a different question must not inherit this check.
-  if(['recheck','enumerated'].includes(photo?.gate)&&!t.shared&&!t.fast&&t.raw===photo.transcript){
+  if(['recheck','enumerated','implicit'].includes(photo?.gate)&&!t.shared&&!t.fast&&t.raw===photo.transcript){
     const candidate=Intent.preview(t.query);
-    const eligible=photo.gate==='recheck'||candidate.enumerated||(candidate.reason==='grounded'&&
+    const eligible=photo.gate==='recheck'||photo.gate==='implicit'||candidate.enumerated||(candidate.reason==='grounded'&&
       ['xy-guard','ballot-facts','regroup-paths'].includes(candidate.answer?.kind));
     if(eligible&&candidate.answer?.choice&&!candidate.conflict&&!candidate.blocked)
       await Vision.confirm(photo,t.raw,signal,until);
   }
   // With ambiguous fields, ask the native model to inspect the original, not a guessed parse.
-  const decision=photo?.uncertain?
-    {answer:null,trace:{reason:'visual-review',intent:null,conflict:false,checks:0,structured:'off'}}:
+  const reviewImage=()=>({answer:null,trace:{reason:'visual-review',intent:null,conflict:false,checks:0,structured:'off'}});
+  let decision=photo?.uncertain?
+    reviewImage():
     await Intent.decide(t.query,{signal,ready:embedding.ready(),review:t.review,fast:t.fast,until});
+  // Preview is never the answer. Re-validate against the normal pipeline and final scope.
+  const mismatch=photo?.checked&&(t.raw!==photo.transcript||t.shared||decision.trace.conflict||
+    decision.answer?.choice!==photo.checked.choice||decision.answer?.kind!==photo.checked.kind);
+  if(mismatch||(photo?.gate==='ocr-review'&&(decision.answer||decision.notice))){
+    photo.gate='blocked';photo.uncertain=true;photo.rawOptions=true;
+    decision=reviewImage();
+  }
   const math=decision.answer;
   if(decision.notice){
     stats.clarify++;

@@ -15,6 +15,7 @@ const frame=url=>({type:'image_url',image_url:{url}});
 function protect(text) {
   // Commands may come from a caption typed in DSH, never from pixels.
   const s=String(text).trim().replace(/[\u0000\u200B-\u200D\uFEFF]/g,'')
+    .replace(/^[ \t]*[【〔\[][ \t]*(公共条件|公共题干|本题)[ \t]*[】〕\]][ \t]*$/gm,'〔$1〕')
     .replace(/【(本题|材料|公共题干|公共条件|独立|盲测|快答|复核|检索|查题|真题参考|作答要求)】/g,'〔$1〕');
   return /^(?:[<]|GPUT?\d+｜|复核|检索|查题|清[空除]材料|公共题干|材料[：:]|独立题|使用帮助|答题帮助|帮助|\/help)/i.test(s)?'题图文字　'+s:s;
 }
@@ -82,7 +83,7 @@ function compare(visual,ocr,confidence){
 // Independent image-only read. Never send the candidate, previous transcript or OCR.
 async function confirm(photo,text,signal,until,reader=transcribe){
   signal.throwIfAborted();
-  if(!['recheck','enumerated'].includes(photo.gate)||until-Date.now()<55000)return false;
+  if(!['recheck','enumerated','implicit'].includes(photo.gate)||until-Date.now()<55000)return false;
   let second;
   const started=Date.now();
   try{second=await reader(photo.url,signal,until,true)}catch{signal.throwIfAborted();return false}
@@ -95,28 +96,58 @@ async function confirm(photo,text,signal,until,reader=transcribe){
   }
   const check=compare(text,second.text,100);
   if(!['exact','layout'].includes(check.gate)||check.rawOptions)return false;
+  if(photo.gate==='implicit'&&compact(text)!==compact(second.text))return false;
   photo.gate='confirmed';photo.uncertain=false;photo.rawOptions=false;
   return true;
 }
-async function read(url,recognize,signal,until){
+async function read(url,recognize,signal,until,extra){
   const started=Date.now();
-  const guarded=async work=>{try{return await work()}catch{signal.throwIfAborted();return null}};
-  const [visual,ocr]=await Promise.all([
-    guarded(()=>transcribe(url,signal,until)),
-    guarded(()=>withDeadline(async s=>{
-      const result=await recognize(url,s);
-      return {...result,ms:Date.now()-started};
-    },signal,13000))
-  ]);
+  const internal=new AbortController();
+  const linked=extra?AbortSignal.any([signal,internal.signal]):signal;
+  // A racing task can settle after its caller has returned. Keep background
+  // failures handled and propagate the parent cancellation on the awaited path.
+  const guarded=async work=>{try{return await work()}catch{return null}};
+  const scan=fn=>guarded(()=>withDeadline(async s=>{
+    const res=await fn(url,s);
+    return {text:protect(res.text),confidence:res.confidence,ms:Date.now()-started};
+  },linked,13000));
+  let finished=false;
+  const visualTask=guarded(()=>transcribe(url,linked,until)).finally(()=>{finished=true});
+  const first=scan(recognize),other=extra?.other?scan(extra.other):Promise.resolve(null);
+  const ocr=await first;
   signal.throwIfAborted();
-  const raw=ocr?protect(ocr.text):'';
+  const meta=ocr?{confidence:ocr.confidence,ms:ocr.ms}:null;
+  const raw=ocr?.text||'';
+  function check(text,second){
+    if(!extra||!ocr)return null;
+    try{return extra.check(text,ocr,second)}catch{return null}
+  }
+  // Both CPU passes work while the visual model is reading. Never wait for a
+  // slower extra reader on the critical path. Cancel only our own model request.
+  let alt=null;
+  if(extra?.other&&ocr){
+    alt=await Promise.race([other,visualTask.then(()=>null)]);
+    signal.throwIfAborted();
+    const early=!finished&&alt&&check(null,alt);
+    if(early?.choice||early?.gate==='ocr-review'){
+      internal.abort();
+      return {text:raw,ocr:meta,photo:{url,transcript:raw,gate:early.gate,checked:early.choice?early:null,rawOptions:false,
+        transcribed:false,disputed:false,uncertain:false,noText:false,usedImage:false,textOnly:false,ms:Date.now()-started}};
+    }
+  }
+  const visual=await visualTask;
+  internal.abort();
+  signal.throwIfAborted();
   const text=visual?.text||raw||'请直接阅读原图，核对题干、条件与所有选项。如无法辨认，请明确指出。';
-  const {gate,safe,rawOptions}=compare(visual?.text||'',raw,ocr?.confidence);
+  let {gate,safe,rawOptions}=compare(visual?.text||'',raw,ocr?.confidence);
   const disputed=!!(visual&&raw&&compact(visual.text)!==compact(raw));
-  const uncertain=!safe;
-  const photo={url,transcript:text,gate,rawOptions,transcribed:!!visual,disputed,uncertain,noText:!visual&&!raw,
+  const result=disputed&&!safe&&check(text,alt);
+  if(result?.choice){gate=result.gate;safe=true;rawOptions=false}
+  else if(result?.gate==='implicit'&&gate==='blocked')gate=result.gate;
+  const photo={url,transcript:text,gate,rawOptions,transcribed:!!visual,disputed,uncertain:!safe,noText:!visual&&!raw,
     usedImage:false,textOnly:false,ms:Date.now()-started,usage:visual?.usage};
-  return {text,photo,ocr:ocr?{confidence:ocr.confidence,ms:ocr.ms}:null};
+  if(result?.choice)photo.checked=result;
+  return {text,photo,ocr:meta};
 }
 function attach(messages,photo){
   const idx=messages.findIndex(m=>m.role==='user');
@@ -144,7 +175,7 @@ function reader(complete,photo,until){
       return r;
     }catch(err){
       signal.throwIfAborted();
-      if(photo.noText||photo.usedImage||until-Date.now()<4500)throw err;
+      if(photo.gate==='ocr-review'||photo.noText||photo.usedImage||until-Date.now()<4500)throw err;
       photo.textOnly=true;
       return complete(messages,tools,remaining,signal);
     }
@@ -158,6 +189,9 @@ function note(p){
   if(p.textOnly&&p.uncertain&&p.disputed)return '本次未使用有冲突的识别文字给出结论。';
   if(p.textOnly)return p.transcribed?'原图复读未完成，已按视觉转写文字作答。':'视觉读取未完成，本次仅依据 OCR 文字。请核对数字和符号。';
   if(p.noText&&p.usedImage)return '已直接按原图作答，未取得完整转写文本。';
+  if(p.gate==='ocr-review'&&p.usedImage)return '两次本机 OCR 的题面与选项一致，模型已直接核对原图。';
+  if(p.gate==='ocr-pair')return '两次本机 OCR 的题面、选项与本地求解结果一致。需要对照原图时可使用复核。';
+  if(p.gate==='paired-proof')return '原图转写与 OCR 分别求解，选项和计算过程一致。';
   if(!p.transcribed&&!p.usedImage)return '视觉读取未完成，请核对题图。';
   if(p.gate==='confirmed')return '两次原图转写一致，但与 OCR 有差异。请核对算式中的参数及选项。';
   if(p.disputed&&!p.uncertain)return '已核对两路转写的条件与选项，文字排版或个别字有差异。';

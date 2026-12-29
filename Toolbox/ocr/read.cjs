@@ -2,20 +2,21 @@
 const path = require('node:path');
 const Vision = require('../vision.cjs');
 
-let worker, queue = Promise.resolve(), idle;
-async function start() {
+const main={queue:Promise.resolve()},alternate={queue:Promise.resolve()};
+async function start(alt) {
   const { createWorker, PSM } = require('tesseract.js');
-  const w = await createWorker(['eng','chi_sim'], 1, {
+  const w = await createWorker(alt?['chi_sim','eng']:['eng','chi_sim'], 1, {
     langPath: path.join(__dirname,'data'), cacheMethod: 'none',
     legacyCore: false, legacyLang: false, errorHandler: () => {},
   });
   await w.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, user_defined_dpi: '150' });
   return w;
 }
-async function close() {
-  clearTimeout(idle);
-  const old = worker;
-  worker = null;
+async function close(slot) {
+  if(!slot)return Promise.all([close(main),close(alternate)]);
+  clearTimeout(slot.idle);
+  const old = slot.worker;
+  slot.worker = null;
   if (old) await old.terminate();
 }
 function clean(s) {
@@ -72,22 +73,22 @@ function decode(url) {
   if(w<20||h<20||w*h>13000000||Math.max(w,h)>7000) throw Error('bad dimensions');
   return b;
 }
-function recognize(url,signal) {
+function recognize(url,signal,slot=main) {
   const b=decode(url);
-  const task=queue.then(async()=>{
+  const task=slot.queue.then(async()=>{
     signal.throwIfAborted();
-    clearTimeout(idle);
+    clearTimeout(slot.idle);
     try {
-      if(!worker)worker=await start();
-      const {data}=await worker.recognize(b);
+      if(!slot.worker)slot.worker=await start(slot===alternate);
+      const {data}=await slot.worker.recognize(b);
       signal.throwIfAborted();
       const text=clean(data.text);
       if(!text || text.length<4)throw Error('empty');
       return {text,confidence:data.confidence};
-    }catch(e){await close();throw e;}
-    finally{idle=setTimeout(()=>close().catch(()=>{}),90000);idle.unref();}
+    }catch(e){if(!signal.aborted)await close(slot);throw e;}
+    finally{slot.idle=setTimeout(()=>close(slot).catch(()=>{}),90000);slot.idle.unref();}
   });
-  queue=task.catch(()=>{});
+  slot.queue=task.catch(()=>{});
   return task;
 }
 function imageTurn(data) {
@@ -120,25 +121,35 @@ function imageCaption(parts) {
       && /[\\/]\.dsh[\\/]/i.test(line)))
     .join('\n').trim();
 }
-async function prepare(data,signal,until=Date.now()+105000) {
+function singleTurn(data,caption){
+  return !data.tools?.length&&data.messages.filter(m=>m.role==='user').length===1&&
+    !data.messages.some(m=>m.role==='assistant')&&/^(?:【盲测】)?$/.test(caption);
+}
+async function prepare(data,signal,until=Date.now()+105000,check) {
   const hit=imageTurn(data);
   if(!hit)return {data};
   if(hit.imgs.length!==1)return {notice:'请把同一道题的题干、代码和选项放在一张图片中，每次发送一张。'};
   const img=hit.imgs[0],url=img.image_url?.url??img.image_url??img.url;
   const startTime=Date.now();
   try{
+    const content=imageCaption(hit.m.content);
     let text,ocr,photo;
     if(Vision.enabled){
       // Validate locally and re-encode the bytes. The backend receives no file path or external link.
       const b=decode(url);
       const inline='data:image/'+(b[0]===137?'png':'jpeg')+';base64,'+b.toString('base64');
-      ({text,ocr,photo}=await Vision.read(inline,recognize,signal,until));
+      let extra;
+      if(check&&singleTurn(data,content)&&process.env?.GPU_STUDY_IMAGE_PROOF!=='0'){
+        const os=require('node:os');
+        const parallel=os.freemem()>=1536*1024*1024&&(os.availableParallelism?.()??1)>=4;
+        extra={check,other:parallel?(url,s)=>recognize(url,s,alternate):null};
+      }
+      ({text,ocr,photo}=await Vision.read(inline,recognize,signal,until,extra));
     }else{
       const rec=await recognize(url,signal);
       text=Vision.protect(rec.text);
       ocr={ms:Date.now()-startTime,confidence:rec.confidence};
     }
-    const content=imageCaption(hit.m.content);
     const replacement={role:'user',content:(content?content+'\n':'')+text};
     return {data:{...data,messages:data.messages.map(m=>m===hit.m?replacement:m)},ocr,photo};
   }catch{
@@ -146,4 +157,4 @@ async function prepare(data,signal,until=Date.now()+105000) {
     return {notice:'未能在本机识别题图。请直接粘贴一张清晰的 PNG 或 JPG，保留完整题干和选项。'};
   }
 }
-module.exports={prepare,recognize,decode,clean,close,imageCaption};
+module.exports={prepare,recognize,decode,clean,close,imageCaption,singleTurn};
